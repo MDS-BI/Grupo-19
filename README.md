@@ -29,41 +29,34 @@ Or a one-off run without watch mode:
 npx vitest run
 ```
 
-## Building Custom Modules
+## Cómo ingresar al sistema
 
-Custom ERP modules built on this base define:
+Abre la URL de desarrollo de la sección Setup (`http://localhost:5173` o la que indique Vite). No hay una pantalla de inicio de sesión ni autenticación real: al cargar se usa el usuario activo guardado en el navegador y, si no existe o no es válido, se selecciona automáticamente el primero del catálogo semilla (Millaray Antileo). La aplicación abre de inmediato la página de inicio asignada a su rol: Panel general (`dashboard`), Alertas (`alerts`) o Movimientos (`movements`). En la cabecera se ven el avatar con las iniciales, el nombre y el cargo del perfil activo, junto a la nota «Sin autenticación real ni seguridad».
 
-- What an **Entity** represents (e.g., customer, product, asset) plus domain-specific fields.
-- What a **Document** represents (e.g., order, invoice, contract).
-- Module-specific labels and validation rules.
+## Cómo cambiar de usuario
 
-The base module handles identity generation, timestamps, referential integrity between entities and documents, cascade deletion, navigation, and search. See `specs/001-erp-base-module/` for the full specification.
+1. En la barra superior, dentro del área «Perfil activo · simulación», abre el selector etiquetado «Cambiar perfil».
+2. Elige una de las opciones, que se muestran como `Nombre del usuario (Cargo)`.
+3. Al cambiar, la cabecera actualiza las iniciales, el nombre y el cargo; se abre automáticamente la página de inicio del rol seleccionado; aparece el aviso `Perfil activo (simulación): ... Sin autenticación real ni seguridad`, y el menú lateral y los botones se recalculan según los permisos de ese perfil.
 
-## Tailoring via Configuration
+La elección queda guardada en el navegador en `localStorage`, bajo la clave `logistics:active_user_id`, y se conserva al recargar la página.
 
-All tailoring lives in one place: the `userConfig` object at the top of `src/module-config.js`. Developers edit this single export; no core code changes are required. Available knobs:
+### Usuarios de ejemplo por rol
 
-- `moduleName` — display name shown in the top bar, dashboard, and document title; also derives the logo monogram.
-- `labels` — rename Entity/Document terms across every screen, including sidebar buttons, quick actions, forms, and messages. Spanish articles and agreements (el/la, seleccionado/a) are derived from the first word of each configured term.
-- `customFields` — declare extra fields per record type with `target` (`entity` or `document`), `key`, `label`, `type` (`text`, `number`, `date`, or `select`), optional `required`, and `options` for selects. Keys must not collide with base field names (see `specs/001-erp-base-module/data-model.md`). Values persist alongside records and appear in search results.
-- `statusLifecycle` — restrict document statuses to a configured list of `statuses` with permitted `transitions` between them. Without it, status stays a free-form field.
-- `theme.accentColor` — a hex color (e.g., `"#0f62fe"`) applied across the shell as highlights and primary controls. Invalid values fall back to the default.
-
-If the configuration is invalid (unknown types, bad keys, transitions referencing unknown statuses, non-hex accent colors), the app shows the problems in a banner and falls back to defaults instead of breaking.
-
-## Notes
-
-- Data is persisted to `localStorage` under the keys `erp_base_module:entities` and `erp_base_module:documents`.
-- Deleting an entity also deletes its documents (cascade).
-- This project intentionally uses vanilla HTML, CSS, and JavaScript for simplicity.
+| Usuario de ejemplo | Rol | Página de inicio | Qué puede hacer cada rol |
+|---|---|---|---|
+| Millaray Antileo | Administrador (`administrador`) | Panel general (`dashboard`) | Gestiona productos, bodegas y el stock mínimo; registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; crea, aprueba y cancela reposiciones; administra permisos. No puede recibir reposiciones. |
+| Tomás Wiegand | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; consulta solo reposiciones aprobadas y registra su recepción. No crea, aprueba ni cancela reposiciones. |
+| Yasmina Haddad | Supervisor de inventario (`supervisor_inventario`) | Alertas (`alerts`) | Supervisa alertas de stock mínimo y consulta el resto de vistas permitidas; crea solicitudes de reposición y crea o actualiza envíos. No registra ni ajusta movimientos, no opera transferencias y no aprueba, cancela ni recibe reposiciones. |
+| Sebastián Quispe | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; consulta solo reposiciones aprobadas y registra su recepción. No crea, aprueba ni cancela reposiciones. |
 
 ## Logística e Inventario
 
-On top of the generic Entity/Document base, this feature shows six sections in the sidebar: **Productos**, **Bodegas**, **Stock**, **Movimientos**, **Transferencias** and **Alertas**. **Seguimiento de envíos** and **Órdenes** live as Movimientos tabs, **Reposiciones** lives as an Alertas tab, and the permission panel opens from the top bar. See `specs/002-logistica-inventario/` (`spec.md`, `plan.md`, `data-model.md`, `MER.md`, `contracts/`) for the full specification.
+This feature shows six sections in the sidebar: **Productos**, **Bodegas**, **Stock**, **Movimientos**, **Transferencias** and **Alertas**. **Seguimiento de envíos** and **Órdenes** live as Movimientos tabs, **Reposiciones** lives as an Alertas tab, and the permission panel opens from the top bar. See `specs/002-logistica-inventario/` (`spec.md`, `plan.md`, `data-model.md`, `MER.md`, `contracts/`) for the full specification.
 
 **Nota T017 (2026-11-25)**: el formulario de Productos ya no pide "Usuario que registra". `created_by`, `updated_by` y el actor de los cambios de estado se toman del usuario activo de la cabecera; si no es válido, la operación se rechaza.
 
-**Nota HU-12/HU-14 (2026-11-25)**: la navegación base Entidades/Documentos/Búsqueda, los accesos rápidos, Reposiciones y Envíos conservan sus vistas y funciones para no borrar datos existentes, pero quedan ocultos y sin accesos visibles. El menú lateral muestra solo seis secciones, el panel principal solo cuatro indicadores y las secciones integradas usan pestañas; T068 quedó reconciliado y T146–T152 verificados con 34 archivos/304 pruebas y build correcto.
+**Nota HU-12/HU-14 (2026-11-25)**: las vistas heredadas de la plantilla y la búsqueda global se conservan internamente, sin accesos visibles. El menú lateral muestra solo seis secciones, el panel principal solo cuatro indicadores y las secciones integradas usan pestañas; T068 quedó reconciliado y T146–T152 verificados con 34 archivos/304 pruebas y build correcto.
 
 ### Domain layer
 
