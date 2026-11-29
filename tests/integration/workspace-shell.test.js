@@ -23,7 +23,7 @@ beforeEach(async () => {
   globalThis.window = w;
   globalThis.document = w.document;
   globalThis.localStorage = w.localStorage;
-  globalThis.alert = vi.fn();
+  globalThis.alert = vi.fn(() => { throw new Error('alert() no debe usarse; usa avisos en la interfaz'); });
   globalThis.confirm = vi.fn(() => true);
   w.scrollTo = vi.fn();
   w.localStorage.clear();
@@ -174,5 +174,51 @@ describe('User Story 13 - branded ERP workspace shell', () => {
     expect([...document.querySelectorAll('#view-alerts .tab-button:not([hidden])')].map(btn => btn.dataset.tab))
       .toEqual(['alerts', 'replenishments']);
     expect(qs('tab-alerts-alerts').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('recorre las pestañas permitidas solo con teclado y cicla en los extremos (FR-161, SC-083)', async () => {
+    await bootWith(undefined);
+    qs('nav-movements').click();
+
+    const visibleTabs = () => [...document.querySelectorAll('#view-movements .tab-button:not([hidden])')];
+    const activeTab = () => visibleTabs().find(btn => btn.getAttribute('aria-selected') === 'true');
+    const key = (el, value) => el.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: value, bubbles: true }));
+
+    expect(activeTab().dataset.tab).toBe('entries');
+    expect(activeTab().getAttribute('tabindex')).toBe('0');
+    visibleTabs().filter(btn => btn !== activeTab()).forEach(btn => {
+      expect(btn.getAttribute('tabindex')).toBe('-1');
+    });
+
+    key(activeTab(), 'ArrowRight');
+    expect(activeTab().dataset.tab).toBe('exits');
+    key(activeTab(), 'Home');
+    expect(activeTab().dataset.tab).toBe('entries');
+    key(activeTab(), 'ArrowLeft');
+    expect(activeTab().dataset.tab).toBe('shipments');
+    key(activeTab(), 'End');
+    expect(activeTab().dataset.tab).toBe('shipments');
+
+    qs('nav-alerts').click();
+    const alertsTab = () => [...document.querySelectorAll('#view-alerts .tab-button:not([hidden])')]
+      .find(btn => btn.getAttribute('aria-selected') === 'true');
+    key(alertsTab(), 'ArrowRight');
+    expect(alertsTab().dataset.tab).toBe('replenishments');
+    key(alertsTab(), 'ArrowRight');
+    expect(alertsTab().dataset.tab).toBe('alerts');
+  });
+
+  it('muestra denegaciones dentro de la interfaz sin usar alert() (FR-163, SC-085)', async () => {
+    await bootWith(undefined);
+    const select = qs('active-user-select');
+    select.value = '3';
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    vi.clearAllMocks();
+
+    qs('product-form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(globalThis.alert).not.toHaveBeenCalled();
+    expect(qs('access-notice').hidden).toBe(false);
+    expect(qs('access-notice').textContent).toContain('Solo el administrador');
   });
 });

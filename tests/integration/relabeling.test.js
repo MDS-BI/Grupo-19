@@ -16,7 +16,7 @@ beforeEach(async () => {
   globalThis.window = w;
   globalThis.document = w.document;
   globalThis.localStorage = w.localStorage;
-  globalThis.alert = vi.fn();
+  globalThis.alert = vi.fn(() => { throw new Error('alert() no debe usarse; usa avisos en la interfaz'); });
   globalThis.confirm = vi.fn(() => true);
   w.scrollTo = vi.fn();
   w.localStorage.clear();
@@ -35,7 +35,7 @@ async function bootWith(configOverride){
 describe('User Story 6 - relabel screens from configuration', () => {
   it('shows default Entidad/Documento terms everywhere when no mappings are provided', async () => {
     await bootWith(undefined);
-    expect(qs('brand-name').textContent).toBe('Módulo Base ERP');
+    expect(qs('brand-name').textContent).toBe('Logística e Inventario');
     expect(qs('nav-entities-label').textContent).toBe('Entidades');
     expect(qs('nav-documents-label').textContent).toBe('Documentos');
     qs('nav-entities').click();

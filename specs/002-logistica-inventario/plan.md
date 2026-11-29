@@ -416,3 +416,15 @@ Las decisiones funcionales aplicadas son las registradas en `spec.md`, sesión 2
 - Respaldo: si `window.open` devuelve `null` o lanza error, la navegación ocurre en la pestaña actual; los flujos internos (`data-goto`, reposición desde alerta) nunca usan `window.open`.
 - Verificación: `tests/integration/browser-tabs.test.js` cubre apertura, hash, denegación, respaldo y flujos internos, conservando las pruebas de las pestañas internas y del panel de indicadores.
 
+## Fase 22: Pulido de interfaz y accesibilidad — 2026-11-28
+
+- Alcance: HU-17 con FR-161–FR-167 y SC-083–SC-089; ampliación de pulido que no altera el MVP canónico `HU-01`–`HU-15`, la navegación de HU-16 ni los FR-125–FR-128 de órdenes.
+- Arquitectura: `src/app.js` conserva las helpers de HU-16 y añade el recorrido por teclado de pestañas permitidas con flechas, Inicio y Fin, ciclando en los extremos y omitiendo pestañas ocultas o deshabilitadas (FR-144, FR-161, SC-083).
+- Estilos: `src/styles.css` deja una única definición efectiva para `--topbar-h`, `.topbar`, `.card` y `.stat-grid--dashboard`, corrige el contraste del tema oscuro incluidos los antiguos textos `--navy`, elimina el CSS huérfano de acciones rápidas y ajusta el color de las pestañas activas e inactivas (FR-162, FR-164, FR-166, SC-084–SC-086, SC-088).
+- Mensajería: `src/components/shell.js` y `src/components/permissions-panel.js` sustituyen `alert()` por mensajes dentro del área de avisos de la vista correspondiente; `src/components/permissions-panel.js` muestra el estado vacío «Sin roles asignados para este usuario» cuando no haya roles, módulos, vistas ni excepciones (FR-163, FR-165, SC-085, SC-087).
+- Etiquetas: `index.html` elimina los `aria-label` redundantes «Búsqueda de productos», «Búsqueda de bodegas» y «Buscar movimientos» sin ocultar controles ni cambiar sus acciones (FR-166, SC-088).
+- Persistencia: no se introduce clave ni estado nuevo; los cambios son de presentación y navegación, sin escribir en `localStorage` ni modificar productos, bodegas, stock, movimientos, transferencias, reposiciones, envíos, roles, permisos ni usuario activo (FR-158, FR-167, SC-089).
+- Permisos: el recorrido por teclado usa la misma lista de pestañas permitidas que el guard de HU-16; Inicio, Fin y las flechas nunca alcanzan una pestaña oculta o deshabilitada ni conceden acceso adicional (FR-159, FR-161, SC-083).
+- Verificación: `tests/integration/workspace-shell.test.js`, `tests/integration/dashboard.test.js` y `tests/integration/permissions.test.js` cubren navegación por teclado, contraste, ausencia de `alert()`, estado vacío, estilos coherentes, etiquetas eliminadas e inmutabilidad de datos; la suite debe permanecer en verde respecto de la línea base de 35 archivos/323 pruebas (SC-083–SC-089).
+- Terminado: ejecutar `npm run lint`, `npm run format:check`, `npm run analyze`, `npx vitest run` y `npm run build` con resultado 0 y sin advertencias relevantes; cualquier regresión detiene la fase y se reporta antes de continuar.
+

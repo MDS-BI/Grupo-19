@@ -46,7 +46,7 @@ beforeEach(async () => {
   globalThis.window = w;
   globalThis.document = w.document;
   globalThis.localStorage = w.localStorage;
-  globalThis.alert = vi.fn();
+  globalThis.alert = vi.fn(() => { throw new Error('alert() no debe usarse; usa avisos en la interfaz'); });
   globalThis.confirm = vi.fn(() => true);
   w.scrollTo = vi.fn();
   w.localStorage.clear();
@@ -155,5 +155,31 @@ describe('HU-08 roles, landing pages and visibility', () => {
     expect(qs('view-shipments').hidden).toBe(true);
     expect(qs('tab-movements-shipments').hidden).toBe(true);
     expect(qs('nav-shipments')).toBeNull();
+  });
+
+  it('muestra un estado vacío claro cuando no hay roles que mostrar (FR-165, SC-087)', async () => {
+    const permissionsModule = await import('../../src/domain/permissions.js');
+    const getRolesSpy = vi.spyOn(permissionsModule, 'getRoles').mockReturnValue([]);
+    const snapshot = () => {
+      const pairs = [];
+      for(let i = 0; i < dom.window.localStorage.length; i += 1){
+        const key = dom.window.localStorage.key(i);
+        pairs.push(`${key}=${dom.window.localStorage.getItem(key)}`);
+      }
+      return pairs.sort().join('|');
+    };
+    const before = snapshot();
+
+    const { renderPermissionsPanel } = await import('../../src/components/permissions-panel.js');
+    renderPermissionsPanel(qs('view-admin-permissions'));
+
+    const empty = qs('permission-matrix-empty');
+    expect(empty).not.toBeNull();
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toContain('Sin roles asignados para este usuario');
+    expect(qs('permission-matrix-body').children).toHaveLength(0);
+    expect(snapshot()).toBe(before);
+
+    getRolesSpy.mockRestore();
   });
 });

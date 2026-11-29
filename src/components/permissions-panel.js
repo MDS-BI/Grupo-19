@@ -69,16 +69,27 @@ export function renderPermissionsPanel(root){
   const roleSelect = root.querySelector('#permission-user-role-select');
   const matrix = root.querySelector('#permission-matrix-body');
   const headRow = root.querySelector('#permission-matrix-head-row');
+  const emptyEl = root.querySelector('#permission-matrix-empty');
+  const tableWrap = matrix?.closest('.table-wrap');
   if(!userSelect || !roleSelect || !matrix) return;
-
-  if(headRow){
-    headRow.innerHTML = `<th scope="col">Recurso</th>${roles.map(role => `<th scope="col">${escapeHtml(role.role_label)}</th>`).join('')}`;
-  }
 
   const previousUser = userSelect.value;
   userSelect.innerHTML = users.map(user => `<option value="${escapeHtml(user.user_id)}">${escapeHtml(user.user_name)}</option>`).join('');
   if(previousUser && users.some(u => String(u.user_id) === previousUser)) userSelect.value = previousUser;
 
+  const isEmpty = roles.length === 0;
+  if(emptyEl) emptyEl.hidden = !isEmpty;
+  if(tableWrap) tableWrap.hidden = isEmpty;
+  if(isEmpty){
+    if(headRow) headRow.innerHTML = '';
+    roleSelect.innerHTML = '';
+    matrix.innerHTML = '';
+    return;
+  }
+
+  if(headRow){
+    headRow.innerHTML = `<th scope="col">Recurso</th>${roles.map(role => `<th scope="col">${escapeHtml(role.role_label)}</th>`).join('')}`;
+  }
   roleSelect.innerHTML = roles.map(role => `<option value="${escapeHtml(role.role_key)}">${escapeHtml(role.role_label)}</option>`).join('');
   const selectedUser = users.find(u => String(u.user_id) === userSelect.value) || users[0];
   if(selectedUser) roleSelect.value = selectedUser.role;

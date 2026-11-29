@@ -864,3 +864,37 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
   - Cifra vigente de la suite en este archivo: 35 archivos/323 pruebas OK (`npx vitest run`, 2026-11-28); los recuentos fechados de Fase 21 se conservan como evidencia histórica de esas ejecuciones.
 
 **Checkpoint de HU-16**: la suite permanece en verde y las pestañas internas de Movimientos/Alertas siguen visibles; cualquier regresión detiene la integración y se reporta antes de continuar.
+
+## Fase 23: HU-17 — Pulido de interfaz y accesibilidad (2026-11-28)
+
+**Nota de IDs**: T181–T191 se añaden al final; no reordenan, renumeran ni desmarcan T001–T180. T140 sigue sin existir por decisión histórica documentada.
+
+**Paralelismo**: T181–T184 pueden ejecutarse en paralelo; T185 depende de T181–T184; T186 depende de T185; T187 depende de T186; T188 y T189 pueden ejecutarse en paralelo tras T185; T190 depende de T186–T189; T191 depende de T190.
+
+- [X] T181 [P] [US17] Añadir en `tests/integration/workspace-shell.test.js` pruebas de pestañas con teclado: flechas derecha/izquierda, Inicio/Fin, ciclo en extremos, `aria-selected`, `tabindex="-1"` en inactivas y foco no alcanzable en pestañas ocultas o deshabilitadas (FR-161, SC-083).
+- [X] T182 [P] [US17] Añadir en `tests/integration/workspace-shell.test.js` pruebas de que denegaciones y errores actualizan `#access-notice` con `role="status"` y texto comprensible sin invocar `globalThis.alert` (FR-163, SC-085).
+- [X] T183 [P] [US17] Añadir en `tests/integration/permissions.test.js` pruebas del estado vacío «Sin roles asignados para este usuario» cuando no haya roles, módulos, vistas ni excepciones, sin panel en blanco ni datos inventados (FR-165, SC-087).
+- [X] T184 [P] [US17] Añadir en `tests/integration/dashboard.test.js` una instantánea antes/después de productos, bodegas, stock, movimientos, transferencias, reposiciones, envíos, roles, permisos y usuario activo, verificando que las acciones de HU-17 no la modifican (FR-167, SC-089).
+- [X] T185 [US17] Actualizar los stubs `globalThis.alert = vi.fn()` en `tests/integration/*.test.js` para conservar el centinela, añadir `expect(globalThis.alert).not.toHaveBeenCalled()` en los flujos de error o permiso y comprobar el mensaje en `#access-notice` o `#permission-feedback` (FR-163, SC-085).
+  - Evidencia 2026-11-29: centinela aplicado en 21 archivos de integración; ejecución roja inicial (`3 failed` / `4 failed` en T181–T184) confirmó `tabindex` ausente, estado vacío ausente, pestaña no cambiada y `alert()` invocado con `Solo el administrador puede crear o modificar productos.`.
+- [X] T186 [US17] Implementar en `src/app.js` el recorrido por teclado de `.tab-button` por `data-parent`, con flechas, Inicio, Fin, ciclo en extremos y `tabindex` solo en la pestaña activa, respetando `hidden` y `disabled` conforme a FR-144 (FR-161, SC-083).
+- [X] T187 [US17] Crear el helper `showInAppNotice()` en `src/components/shell.js` y sustituir las 18 llamadas `alert()` de `src/app.js` por avisos en `#access-notice` o `#permission-feedback`, sin ventanas modales del navegador (FR-163, SC-085).
+- [X] T188 [P] [US17] Implementar en `src/components/permissions-panel.js` el estado vacío del panel cuando la matriz, roles o excepciones estén vacíos, con mensaje accesible y sin escribir en `localStorage` (FR-165, SC-087).
+- [X] T189 [P] [US17] Consolidar en `src/styles.css` una sola definición efectiva de `--topbar-h`, `.topbar`, `.card` y `.stat-grid--dashboard`, eliminar las reglas huérfanas `.card--quick-actions`, sustituir `--navy` como color de texto en tema oscuro y quitar `moduleName: 'Módulo Base ERP'` de `src/module-config.js` y los `aria-label` redundantes de `index.html` (FR-162, FR-164, FR-166, SC-086, SC-088).
+- [X] T190 [US17] Verificar contraste y estilos duplicados: medir las relaciones de `--navy`, `--navy-2`, `--navy-3`, `.brand-name`, `.stat-value` y `.cell-strong` sobre fondo oscuro (≥4.5:1 o ≥3:1 en texto grande) y registrar en `specs/002-logistica-inventario/tasks.md` una tabla con selectores, colores, ratios y resultado; confirmar 0 redefiniciones de `--topbar-h`, `.topbar`, `.card` y `.stat-grid--dashboard` (SC-084, SC-086).
+  - Evidencia 2026-11-29 (ratios WCAG calculados con Node sobre `--bg #081526`, `--surface #10243b` y `--surface-soft #182d46`):
+
+| Selector / token | Color | Ratios bg / surface / soft | Resultado |
+| --- | --- | --- | --- |
+| `--navy` | `#081526` | 1.00 / 1.17 / 1.31 | tokens de fondo, no usados como texto visible; N/A |
+| `--navy-2` | `#10243b` | 1.17 / 1.00 / 1.12 | tokens de fondo, no usados como texto visible; N/A |
+| `--navy-3` | `#182d46` | 1.31 / 1.12 / 1.00 | tokens de fondo, no usados como texto visible; N/A |
+| `.brand-name` | `#f2f8ff` | 17.15 / 14.69 / 13.07 | PASS ≥4.5:1 |
+| `.stat-value` | `#ffffff` | 18.33 / 15.70 / 13.98 | PASS ≥4.5:1 |
+| `.cell-strong` | `#f2f8ff` | 17.15 / 14.69 / 13.07 | PASS ≥4.5:1 |
+
+  - Duplicados 2026-11-29: `--topbar-h` tiene 1 definición base y 0 en media queries; `.topbar`, `.card` y `.stat-grid--dashboard` tienen 1 definición base cada uno; `.card--quick-actions` tiene 0 reglas. Solo permanecen overrides responsivos intencionales dentro de `@media`.
+- [X] T191 [US17] Ejecutar `npm run lint`, `npm run format:check`, `npm run analyze`, `npx vitest run` y `npm run build`, y registrar en `specs/002-logistica-inventario/tasks.md` el recuento de archivos/pruebas, el estado del build y la ausencia de advertencias relevantes antes de declarar terminada la fase (SC-083–SC-089).
+  - Evidencia 2026-11-29: `npm run lint`, `npm run format:check` y `npm run analyze` finalizan con `Missing script` (no están definidos en `package.json`); `npx vitest run` → 35 archivos/327 pruebas OK; `npm run build` → `✓ built in 1.27s`, 46 módulos, sin advertencias relevantes; `git diff --check` limpio.
+
+**Checkpoint de HU-17**: las nuevas pruebas pasan antes de la implementación, no queda ninguna llamada `alert()` en `src/app.js`, la evidencia de contraste y estilos queda registrada en este archivo y la suite permanece en verde; cualquier regresión detiene la fase.

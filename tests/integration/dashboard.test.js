@@ -16,7 +16,7 @@ beforeEach(async () => {
   globalThis.window = w;
   globalThis.document = w.document;
   globalThis.localStorage = w.localStorage;
-  globalThis.alert = vi.fn();
+  globalThis.alert = vi.fn(() => { throw new Error('alert() no debe usarse; usa avisos en la interfaz'); });
   globalThis.confirm = vi.fn(() => true);
   w.scrollTo = vi.fn();
   w.localStorage.clear();
@@ -75,6 +75,28 @@ describe('User Story 3 - home dashboard with record stats', () => {
     expect(getDemoDataSummary()).toEqual(first);
     expect([...qs('view-dashboard').querySelectorAll('.stat-card')]
       .filter(card => !card.closest('[hidden]'))).toHaveLength(4);
+  });
+
+  it('no muta datos, permisos ni usuario activo al aplicar el pulido de HU-17 (FR-167, SC-089)', async () => {
+    await bootWith(undefined);
+    const snapshot = () => {
+      const pairs = [];
+      for(let i = 0; i < dom.window.localStorage.length; i += 1){
+        const key = dom.window.localStorage.key(i);
+        pairs.push(`${key}=${dom.window.localStorage.getItem(key)}`);
+      }
+      return pairs.sort().join('|');
+    };
+    const before = snapshot();
+    const activeTab = () => document.querySelector('#view-movements .tab-button[aria-selected="true"]');
+
+    qs('nav-movements').click();
+    activeTab().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(activeTab().dataset.tab).toBe('exits');
+    qs('nav-dashboard').click();
+
+    expect(snapshot()).toBe(before);
+    expect(qs('active-user-select').value).toBe('1');
   });
 
 });

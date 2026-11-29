@@ -32,7 +32,7 @@ function attachGlobals(window){
   globalThis.window = window;
   globalThis.document = window.document;
   globalThis.localStorage = window.localStorage;
-  globalThis.alert = vi.fn();
+  globalThis.alert = vi.fn(() => { throw new Error('alert() no debe usarse; usa avisos en la interfaz'); });
   globalThis.confirm = vi.fn(() => true);
   window.scrollTo = vi.fn();
 }

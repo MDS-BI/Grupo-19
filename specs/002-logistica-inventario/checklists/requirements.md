@@ -225,3 +225,25 @@
 - **Suposición**: No se dispone de biblioteca de instrumentación en el alcance de 002; los umbrales temporales se miden manualmente hasta que T067 defina evidencia.
 - **Suposición**: La reconstrucción debe partir de `spec.md`, `plan.md`, `tasks.md` y los artefactos de apoyo, sin leer código.
 - **Investigación suplementaria**: N/A — no se citaron ni añadieron URLs externas en esta ronda.
+
+---
+
+## Validación HU-17 — 2026-11-28
+
+**Propósito**: Verificar la incorporación de "Pulido de interfaz y accesibilidad" sin modificar ni borrar las historias existentes ni crear carpeta o rama nueva.
+**Funcionalidad**: [Enlace a spec.md](../spec.md)
+
+- [x] UI17-001 HU-01 a HU-16, sus escenarios y su numeración permanecen intactos; se añade HU-17 con prioridad P3.
+- [x] UI17-002 La sesión `Session 2026-11-28 — HU-17` registra la única aclaración solicitada, incluido el alcance de las referencias a estilos y ventanas de aviso.
+- [x] UI17-003 Los once escenarios de aceptación cubren flechas, Inicio/Fin, orden de tabulación, contraste en tema oscuro, avisos en interfaz, estilos sin conflicto, estado vacío de permisos, etiquetas y CSS huérfanos, pestañas no autorizadas e integridad de datos.
+- [x] UI17-004 Los casos límite nuevos cubren secciones sin pestañas, extremos del recorrido, pestañas ocultas, texto con `--navy`, errores antes mostrados con `alert()`, redefiniciones de estilo, panel sin datos, CSS huérfano, etiquetas pendientes y datos guardados.
+- [x] UI17-005 FR-161–FR-167 y SC-083–SC-089 continúan la numeración existente (FR-160 y SC-082) sin huecos ni duplicados.
+- [x] UI17-006 La fila de HU-17 en `## Trazabilidad de Implementación` declara dominio, pruebas y estado pendiente de implementación.
+- [x] UI17-007 Los criterios de éxito son medibles, verificables y describen resultados observables; los identificadores de estilo citados se tratan como ejemplos de síntomas, no como prescripciones técnicas.
+- [x] UI17-008 Las suposiciones registran el ciclado de pestañas, la interpretación de las referencias técnicas y la conservación de módulos, formularios y datos base ocultos.
+- [x] UI17-009 No quedan marcadores `[NEEDS CLARIFICATION]` y el alcance excluye explícitamente cambios en datos, permisos y reglas de negocio.
+
+### Notas
+
+- Se conservaron íntegramente las validaciones históricas, incluidos los elementos pendientes CHK017, T031, T036, T048, T065, T067, T107, T136 y T145.
+- No se crearon carpetas ni ramas nuevas y no se ejecutaron pruebas ni implementación; HU-17 queda lista para `/speckit.clarify` o `/speckit.plan`.

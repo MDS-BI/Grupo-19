@@ -3,6 +3,20 @@ import { ADMIN_RESOURCE, canAccessModule, getEffectivePermission } from '../doma
 
 function escapeHtml(s){ return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
 
+export function showInAppNotice(message = '', severity = 'info'){
+  const el = document.getElementById('access-notice');
+  if(!el) return;
+  el.classList.remove('notice--info', 'notice--success', 'notice--warning', 'notice--error');
+  if(!message){
+    el.textContent = '';
+    el.hidden = true;
+    return;
+  }
+  el.classList.add(`notice--${severity}`);
+  el.textContent = message;
+  el.hidden = false;
+}
+
 export function monogramFor(name){
   const words = String(name || '').trim().split(/\s+/).filter(Boolean);
   const letters = words.length > 0 ? words.map(w => w[0]).slice(0, 2).join('') : 'E';

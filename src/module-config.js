@@ -8,7 +8,7 @@ export const userConfig = {
 // ---------------------------------------------------------------------------
 
 export const DEFAULT_CONFIG = Object.freeze({
-  moduleName: 'Módulo Base ERP',
+  moduleName: 'Logística e Inventario',
   labels: Object.freeze({
     entity: 'Entidad',
     entities: 'Entidades',

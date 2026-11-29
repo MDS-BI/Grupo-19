@@ -4,7 +4,7 @@ import { clearEntityForm, startEntityEdit, collectEntityPayload, showEntityError
 import { createEntityItem } from './components/entity-list.js';
 import { clearDocumentForm, startDocumentEdit, collectDocumentPayload, showDocumentErrors } from './components/document-form.js';
 import { folioLabel } from './components/document-list.js';
-import { renderLogo, applyShellLabels, setActiveModule, applyNavigationPermissions } from './components/shell.js';
+import { renderLogo, applyShellLabels, setActiveModule, applyNavigationPermissions, showInAppNotice } from './components/shell.js';
 import { renderDashboard } from './components/dashboard.js';
 import { setupSearchBar, renderSearchResults } from './components/search-bar.js';
 import {
@@ -116,22 +116,11 @@ function browserTabUrl(module){
 }
 
 function setAccessNotice(message = '', severity = 'info'){
-  const el = qs('access-notice');
-  if(!el) return;
-  if(message){
-    el.classList.remove('notice--info', 'notice--warning', 'notice--error');
-    el.classList.add(`notice--${severity}`);
-    el.textContent = message;
-    el.hidden = false;
-  } else {
-    el.textContent = '';
-    el.hidden = true;
-  }
+  showInAppNotice(message, severity);
 }
 
 function deny(message = 'No tienes permisos para realizar esta acción con el perfil activo (simulación).'){
   setAccessNotice(message, 'warning');
-  alert(message);
   return false;
 }
 
@@ -253,6 +242,7 @@ function activateTab(parent, tab){
     btn.disabled = !allowed;
     btn.setAttribute('aria-hidden', allowed ? 'false' : 'true');
     btn.setAttribute('aria-selected', String(allowed && btn.dataset.tab === tab));
+    btn.setAttribute('tabindex', allowed && btn.dataset.tab === tab ? '0' : '-1');
   });
   document.querySelectorAll(`.tab-panel[aria-labelledby^="tab-${parent}-"]`).forEach(panel => {
     panel.hidden = panel.id !== `${parent}-panel-${tab}`;
@@ -484,10 +474,10 @@ function refreshProducts(){
     },
     onToggleStatus: (p) => {
       if(!guardAction('products.manage', 'Solo el administrador puede activar o inactivar productos.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para registrar el cambio de estado.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para registrar el cambio de estado.', 'error'); return; }
       const next = p.status === 'activo' ? 'inactivo' : 'activo';
       const result = setProductStatus(p.product_id, next, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshProducts();
     }
   });
@@ -524,7 +514,7 @@ function refreshWarehouses(){
       if(!guardAction('warehouses.manage', 'Solo el administrador puede cambiar el estado de bodegas.')) return;
       const next = w.status === 'activo' ? 'inactivo' : 'activo';
       const result = setWarehouseStatus(w.warehouse_id, next);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshWarehouses();
     }
   });
@@ -619,17 +609,17 @@ function refreshTransfers(){
     canCancel: currentCan('transfers.cancel'),
     onConfirm: (t) => {
       if(!guardAction('transfers.confirm', 'No tienes permisos para confirmar transferencias con el perfil activo.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para confirmar la transferencia.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para confirmar la transferencia.', 'error'); return; }
       const result = confirmTransfer(t.transfer_id, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshTransfers();
       refreshStock();
     },
     onCancel: (t) => {
       if(!guardAction('transfers.cancel', 'No tienes permisos para cancelar transferencias con el perfil activo.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para cancelar la transferencia.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para cancelar la transferencia.', 'error'); return; }
       const result = cancelTransfer(t.transfer_id, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshTransfers();
     }
   });
@@ -663,12 +653,12 @@ function refreshShipments(){
     onAdvance: (shipment) => {
       if(!guardAction('shipments.update_status', 'No tienes permisos para actualizar el estado del envío con el perfil activo.')) return;
       if(!isValidActiveUser()){
-        alert('No existe un usuario activo válido para actualizar el envío.');
+        setAccessNotice('No existe un usuario activo válido para actualizar el envío.', 'error');
         return;
       }
       const result = advanceShipmentStatus(shipment.shipment_id, activeUser.user_id);
       if(!result.success){
-        alert(result.error || Object.values(result.errors || {})[0] || 'No fue posible avanzar el envío.');
+        setAccessNotice(result.error || Object.values(result.errors || {})[0] || 'No fue posible avanzar el envío.', 'error');
       }
       refreshShipments();
     }
@@ -735,25 +725,25 @@ function refreshReplenishments(){
     canReceive: currentCan('replenishments.receive'),
     onApprove: (request) => {
       if(!guardAction('replenishments.approve', 'No tienes permisos para aprobar reposiciones con el perfil activo.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para aprobar la reposición.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para aprobar la reposición.', 'error'); return; }
       const result = approveRequest(request.request_id, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshReplenishments();
       renderDashboard(role, getActiveUserId());
     },
     onCancel: (request) => {
       if(!guardAction('replenishments.cancel', 'No tienes permisos para cancelar reposiciones con el perfil activo.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para cancelar la reposición.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para cancelar la reposición.', 'error'); return; }
       const result = cancelRequest(request.request_id, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshReplenishments();
       renderDashboard(role, getActiveUserId());
     },
     onReceive: (request) => {
       if(!guardAction('replenishments.receive', 'Solo el encargado de bodega puede registrar la recepción con el perfil activo.')) return;
-      if(!isValidActiveUser()){ alert('No existe un usuario activo válido para recibir la reposición.'); return; }
+      if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para recibir la reposición.', 'error'); return; }
       const result = receiveRequest(request.request_id, activeUser.user_id);
-      if(!result.success) alert(result.error);
+      if(!result.success) setAccessNotice(result.error, 'error');
       refreshReplenishments();
       refreshStock();
       refreshMovements();
@@ -837,7 +827,7 @@ function handleEntitySubmit(ev){
   showEntityErrors(errors);
   if(!valid) return;
   if(id){
-    try{ updateEntity(id, payload); clearEntityForm(); }catch(e){ alert(e.message); }
+    try{ updateEntity(id, payload); clearEntityForm(); }catch(e){ setAccessNotice(e.message, 'error'); }
   }else{
     addEntity(payload);
     clearEntityForm();
@@ -859,7 +849,7 @@ function handleDocumentSubmit(ev){
     if(id){ updateDocument(id, payload); } else { addDocument(payload); }
     clearDocumentForm();
   }catch(e){
-    alert(e.message);
+    setAccessNotice(e.message, 'error');
     showDocumentErrors({ status: e.message });
   }
   afterSaveRefresh();
@@ -1042,6 +1032,24 @@ function handleHashChange(){
   setAccessNotice('Acceso no disponible para el perfil activo. Sección restringida (simulación, sin seguridad real).', 'warning');
 }
 
+function handleTabKeydown(ev){
+  if(!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(ev.key)) return;
+  const btn = ev.target.closest?.('.tab-button[data-parent]');
+  if(!btn || btn.hidden || btn.disabled) return;
+  const parent = btn.dataset.parent;
+  const tabs = tabButtons(parent).filter(tab => tabAllowed(parent, tab.dataset.tab) && !tab.hidden && !tab.disabled);
+  if(!tabs.length) return;
+  ev.preventDefault();
+  const current = tabs.indexOf(btn);
+  let next = current;
+  if(ev.key === 'Home') next = 0;
+  else if(ev.key === 'End') next = tabs.length - 1;
+  else if(ev.key === 'ArrowRight') next = (current + 1) % tabs.length;
+  else next = (current - 1 + tabs.length) % tabs.length;
+  activateTab(parent, tabs[next].dataset.tab);
+  tabs[next].focus();
+}
+
 function wireEvents(){
   if(wired) return;
   wired = true;
@@ -1150,6 +1158,7 @@ function wireEvents(){
   const activeUserSelect = qs('active-user-select');
   if(activeUserSelect) activeUserSelect.addEventListener('change', onActiveUserChange);
   window.addEventListener('hashchange', handleHashChange);
+  document.addEventListener('keydown', handleTabKeydown);
 }
 
 export function initApp(resolved){
