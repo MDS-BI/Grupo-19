@@ -18,12 +18,13 @@ function populateSelect(select, items, blankLabel){
   if(prev && [...select.options].some(o => o.value === prev)) select.value = prev;
 }
 
-export function populateShipmentOrderSelect(){
+export function populateShipmentOrderSelect({ warehouseId } = {}){
   const select = qs('shipment-order');
   if(!select) return;
   const shipped = new Set(loadShipments().map(shipment => String(shipment.order_id)));
   const options = loadOrders()
     .filter(order => order.order_type === 'venta' && !shipped.has(String(order.order_id)))
+    .filter(order => (warehouseId ? Number(order.warehouse_id) === Number(warehouseId) : true))
     .map(order => [String(order.order_id), `${order.order_id} · ${Number(order.quantity).toLocaleString('es-CL')} unidades`]);
   populateSelect(select, options, '-- Selecciona una orden de venta --');
 }

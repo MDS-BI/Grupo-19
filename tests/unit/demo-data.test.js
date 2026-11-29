@@ -80,6 +80,11 @@ describe('demo data loader', () => {
     const warehouses = loadWarehouses();
     expect(warehouses.find(warehouse => warehouse.name === 'Bodega Central Santiago').responsable_id).toBe(2);
     expect(warehouses.find(warehouse => warehouse.name === 'Bodega Valparaíso').responsable_id).toBe(4);
+    const managers = loadUsers().filter(user => user.role === 'encargado_bodega');
+    expect(managers.map(user => user.assigned_warehouse_id)).toEqual([
+      warehouses.find(warehouse => warehouse.name === 'Bodega Central Santiago').warehouse_id,
+      warehouses.find(warehouse => warehouse.name === 'Bodega Valparaíso').warehouse_id
+    ]);
   });
 
   it('seeds coherent products, warehouses, stock, movements, transfers, orders and shipments', () => {

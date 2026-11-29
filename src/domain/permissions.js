@@ -3,6 +3,7 @@ import {
   loadRoles,
   loadUserPermissionOverrides,
   loadUsers,
+  loadWarehouses,
   saveRolePermissions,
   saveRoles,
   saveUserPermissionOverrides,
@@ -183,6 +184,26 @@ export function setUserRole(userId, role){
   const idx = users.findIndex(u => Number(u.user_id) === Number(userId));
   if(idx === -1) return { success: false, error: 'El usuario no existe' };
   users[idx] = { ...users[idx], role };
+  saveUsers(users);
+  return { success: true, user: users[idx] };
+}
+
+export function setUserWarehouseAssignment(userId, warehouseId){
+  const users = loadUsers();
+  const idx = users.findIndex(user => Number(user.user_id) === Number(userId));
+  if(idx === -1) return { success: false, error: 'El usuario no existe' };
+  if(users[idx].role !== 'encargado_bodega'){
+    return { success: false, error: 'Solo se puede asignar una bodega a un encargado de bodega' };
+  }
+
+  const assignedId = warehouseId === '' || warehouseId === undefined || warehouseId === null
+    ? undefined
+    : Number(warehouseId);
+  if(assignedId !== undefined && !loadWarehouses().some(warehouse => Number(warehouse.warehouse_id) === assignedId)){
+    return { success: false, error: 'La bodega seleccionada no existe' };
+  }
+
+  users[idx] = { ...users[idx], assigned_warehouse_id: assignedId };
   saveUsers(users);
   return { success: true, user: users[idx] };
 }

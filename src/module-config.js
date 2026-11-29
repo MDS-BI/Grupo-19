@@ -1,6 +1,6 @@
 export const userConfig = {
   moduleName: 'Logística e Inventario | Grupo 19',
-  theme: { accentColor: '#0f766e' }
+  theme: { accentColor: '#4F46E5' }
 };
 
 // ---------------------------------------------------------------------------

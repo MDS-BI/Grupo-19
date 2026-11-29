@@ -17,11 +17,13 @@ El desarrollo se basará en el Modelo Entidad-Relación que diseñamos, donde se
 **Objetivos de Rendimiento**: Interacciones responsivas para listas de hasta 500 registros; la búsqueda y las actualizaciones de la interfaz deben sentirse instantáneas  
 **Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; la estructura debe mantenerse extensible para módulos personalizados  
 **Escala/Alcance (vigente)**: MVP canónico `HU-01`–`HU-15`; menú lateral con Productos, Bodegas, Stock, Movimientos, Transferencias y Alertas; panel principal solo con cuatro indicadores; reposiciones en Alertas y órdenes/envíos en Movimientos  
-**Control de Acceso (HU-08)**: Matriz de permisos por rol y excepciones por usuario persistidas en `localStorage`, con las reglas de negocio vigentes como límite superior (FR-124); la semilla completa y las acciones prohibidas están en `spec.md:FR-124`  
+**Control de Acceso (HU-08)**: Matriz de permisos por rol y excepciones por usuario persistidas en `localStorage`, con las reglas de negocio vigentes como límite superior (FR-124); además, cada `encargado_bodega` opera solo en `USERS.assigned_warehouse_id`, mientras administrador y supervisor conservan alcance global (FR-168–FR-175). Es una simulación de interfaz, no autenticación real.
 **Persistencia HU-08**: Claves `logistics:roles`, `logistics:role_permissions` y `logistics:user_permission_overrides`, junto a `logistics:active_user_id` existente  
 **Persistencia canónica**: La spec enumera las claves `logistics:*`, formatos y reglas de no mutación; el dataset `logistics-demo-v1` deriva `quantity_available` de movimientos y transferencias confirmadas y publica por separado `min_stock_level`  
 **Navegación (HU-08)**: `showModule()` sigue siendo el único punto de cambio de vista; el enrutado por hash `#/<module>` hace verificable el bloqueo de acceso directo (FR-115); las rutas heredadas redirigen a la pestaña o sección permitida  
 **Identidad**: Usuario activo simulado desde `USERS` y `logistics:active_user_id`; sin login, contraseñas ni backend; si la clave falta o es inválida, se usa el primer usuario del catálogo y se persiste ese `user_id`
+
+**Tema vigente (HU-17)**: Opción 2: tema claro con barra lateral oscura, acento índigo `#4F46E5`/hover `#4338CA`, paneles blancos, banner de perfil índigo suave y rojo `#DC2626` reservado a alertas de stock bajo.
 
 ## Verificación de la Constitución
 
@@ -418,13 +420,22 @@ Las decisiones funcionales aplicadas son las registradas en `spec.md`, sesión 2
 
 ## Fase 22: Pulido de interfaz y accesibilidad — 2026-11-28
 
-- Alcance: HU-17 con FR-161–FR-167 y SC-083–SC-089; ampliación de pulido que no altera el MVP canónico `HU-01`–`HU-15`, la navegación de HU-16 ni los FR-125–FR-128 de órdenes.
+- Alcance: HU-17 con FR-161–FR-167 y SC-083–SC-089; el tema vigente es claro con barra lateral oscura e índigo, sin alterar el MVP canónico `HU-01`–`HU-15`, la navegación de HU-16 ni los FR-125–FR-128 de órdenes.
 - Arquitectura: `src/app.js` conserva las helpers de HU-16 y añade el recorrido por teclado de pestañas permitidas con flechas, Inicio y Fin, ciclando en los extremos y omitiendo pestañas ocultas o deshabilitadas (FR-144, FR-161, SC-083).
-- Estilos: `src/styles.css` deja una única definición efectiva para `--topbar-h`, `.topbar`, `.card` y `.stat-grid--dashboard`, corrige el contraste del tema oscuro incluidos los antiguos textos `--navy`, elimina el CSS huérfano de acciones rápidas y ajusta el color de las pestañas activas e inactivas (FR-162, FR-164, FR-166, SC-084–SC-086, SC-088).
+- Estilos: `src/styles.css` deja una única definición efectiva para `--topbar-h`, `.topbar`, `.card` y `.stat-grid--dashboard`, aplica el tema claro elegido y sus tokens de color, elimina el CSS huérfano de acciones rápidas y ajusta el color de las pestañas activas e inactivas (FR-162, FR-164, FR-166, SC-084–SC-086, SC-088).
 - Mensajería: `src/components/shell.js` y `src/components/permissions-panel.js` sustituyen `alert()` por mensajes dentro del área de avisos de la vista correspondiente; `src/components/permissions-panel.js` muestra el estado vacío «Sin roles asignados para este usuario» cuando no haya roles, módulos, vistas ni excepciones (FR-163, FR-165, SC-085, SC-087).
 - Etiquetas: `index.html` elimina los `aria-label` redundantes «Búsqueda de productos», «Búsqueda de bodegas» y «Buscar movimientos» sin ocultar controles ni cambiar sus acciones (FR-166, SC-088).
 - Persistencia: no se introduce clave ni estado nuevo; los cambios son de presentación y navegación, sin escribir en `localStorage` ni modificar productos, bodegas, stock, movimientos, transferencias, reposiciones, envíos, roles, permisos ni usuario activo (FR-158, FR-167, SC-089).
 - Permisos: el recorrido por teclado usa la misma lista de pestañas permitidas que el guard de HU-16; Inicio, Fin y las flechas nunca alcanzan una pestaña oculta o deshabilitada ni conceden acceso adicional (FR-159, FR-161, SC-083).
-- Verificación: `tests/integration/workspace-shell.test.js`, `tests/integration/dashboard.test.js` y `tests/integration/permissions.test.js` cubren navegación por teclado, contraste, ausencia de `alert()`, estado vacío, estilos coherentes, etiquetas eliminadas e inmutabilidad de datos; la suite debe permanecer en verde respecto de la línea base de 35 archivos/323 pruebas (SC-083–SC-089).
+- Verificación: `tests/integration/workspace-shell.test.js`, `tests/integration/dashboard.test.js` y `tests/integration/permissions.test.js` cubren navegación por teclado, contraste, ausencia de `alert()`, estado vacío, estilos coherentes, etiquetas eliminadas e inmutabilidad de datos (SC-083–SC-089).
 - Terminado: ejecutar `npm run lint`, `npm run format:check`, `npm run analyze`, `npx vitest run` y `npm run build` con resultado 0 y sin advertencias relevantes; cualquier regresión detiene la fase y se reporta antes de continuar.
+
+## Fase 24: Aislamiento operativo por bodega y tema vigente
+
+- Alcance: HU-08 con FR-168–FR-175 y SC-090–SC-095 agrega asignación de bodega a encargados y alcance operativo por perfil; HU-17/FR-162/SC-096 registra el tema Opción 2 como diseño vigente.
+- Administración: `src/components/permissions-panel.js` permite asignar o quitar una bodega a encargados; `src/domain/permissions.js` valida usuario, cargo y bodega. Los datos demo asignan bodegas solo a encargados aún no asignados.
+- Alcance de consultas y operaciones: `src/app.js` y los componentes aplican la bodega asignada a listados, selectores, validaciones y panel; `src/domain` conserva las reglas para órdenes, envíos, reposiciones y transferencias. Productos siguen siendo globales; las transferencias se muestran a ambos lados con acciones limitadas por origen/destino.
+- Falla cerrada: un encargado sin asignación válida no obtiene acceso global ni completa operaciones de bodega; administrador y supervisor conservan alcance global. Los permisos siguen siendo simulados en el cliente y `localStorage`, no controles de seguridad reales.
+- Tema: `src/module-config.js` y `src/styles.css` conservan la opción elegida: claro, barra lateral oscura, acento índigo y rojo de stock bajo exclusivo.
+- Verificación: `tests/integration/permissions.test.js`, `tests/integration/transfers.test.js`, `tests/integration/shipments.test.js`, `tests/unit/permissions.test.js`, `tests/unit/demo-data.test.js` y `tests/unit/module-config.test.js`; ejecutar suite completa y build antes de cerrar.
 

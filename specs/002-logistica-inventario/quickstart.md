@@ -26,7 +26,7 @@ npx vitest run
 npm run build
 ```
 
-Estos comandos corresponden a T066 y no se ejecutaron durante la reconciliación documental de 2026-11-17. T110 y T152 registraron ejecuciones históricas. La verificación vigente con `npx vitest run` (2026-11-28) dio 35 archivos/323 pruebas OK; build correcto registrado en ejecuciones anteriores. T067 sigue pendiente de la validación manual escenario por escenario de US1–US8.
+Estos comandos corresponden a T066. La verificación más reciente con `npx vitest run` (2026-11-28) dio 35 archivos/331 pruebas OK; `npm run build` finalizó correctamente con 46 módulos. T067 sigue pendiente de la validación manual escenario por escenario de US1–US8.
 
 ## Recorrido funcional
 
@@ -39,6 +39,9 @@ Estos comandos corresponden a T066 y no se ejecutaron durante la reconciliación
 7. HU-06: configurar `min_stock_level`, provocar una alerta y comprobar que desaparece al reponer stock.
 8. HU-07: desde una alerta, presionar «Solicitar», aprobar la reposición y recibirla; verificar que se crea un único movimiento de entrada y que la alerta desaparece.
 9. HU-08: cambiar el usuario activo y comprobar que se abre la landing de su cargo; entrar al panel de permisos desde la barra superior, redefinir una landing y desmarcar un módulo; verificar que el enlace desaparece, que la ruta directa `#/<modulo>` muestra el aviso de falta de permiso y que los datos de HU-01–HU-07 permanecen sin cambios.
+10. HU-08: como administrador, asignar una bodega existente a un encargado desde Roles y permisos; cambiar al perfil de ese encargado y comprobar que sus listas, formularios e indicadores quedan limitados a la bodega asignada, salvo el catálogo global de productos.
+11. HU-08: quitar la asignación del encargado y comprobar que ve el aviso de falta de bodega, no recibe datos globales y no puede completar operaciones; restaurar la asignación para continuar las pruebas.
+12. HU-08: como encargado asignado, comprobar que solo ve transferencias que involucran su bodega, que puede confirmar las recibidas y cancelar las originadas; como administrador y supervisor, confirmar que se conserva el alcance global permitido.
 
 ## Verificación específica de HU-08
 
@@ -48,6 +51,14 @@ Estos comandos corresponden a T066 y no se ejecutaron durante la reconciliación
 - Marcar una excepción individual que contradiga la matriz y verificar que prevalece, salvo que una regla de negocio la prohíba (FR-124).
 - Configurar una landing inválida y comprobar que la aplicación cae a `dashboard` con aviso no bloqueante.
 - Recargar la página para confirmar que cargos, landing pages y permisos persisten en el mismo navegador.
+- En el mismo panel, comprobar que la asignación de bodega se guarda, se puede quitar y solo aplica a usuarios `encargado_bodega`.
+- Recordar que tanto los roles como la asignación son simulaciones locales en `localStorage`, no controles de seguridad reales.
+
+## Verificación visual de la Opción 2
+
+- Confirmar tema claro con barra lateral oscura y acento índigo `#4F46E5` (hover `#4338CA`).
+- Confirmar tarjetas y paneles blancos con borde `#E2E8F0` y sombra sutil; banner de perfil compacto en tonos `#EEF2FF`, `#C7D2FE` y `#3730A3`.
+- Revisar encabezados de tablas `#F8FAFC`, espaciado de celdas y estados tipo pill pastel; `#DC2626` debe quedar reservado a alertas de stock bajo.
 
 ## Persistencia
 

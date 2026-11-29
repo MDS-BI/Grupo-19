@@ -9,7 +9,7 @@ import {
   loadMovements,
   LOGISTICS_KEYS
 } from '../../src/storage.js';
-import { setRolePermission } from '../../src/domain/permissions.js';
+import { setRolePermission, setUserWarehouseAssignment } from '../../src/domain/permissions.js';
 import { loadDemoData } from '../../src/domain/demo-data.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
@@ -95,6 +95,7 @@ function advanceButton(){
 }
 
 function advanceAsWarehouseManager(){
+  expect(setUserWarehouseAssignment(2, 1).success).toBe(true);
   const select = qs('active-user-select');
   select.value = '2';
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));

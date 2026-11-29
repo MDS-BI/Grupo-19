@@ -2,7 +2,7 @@ import {
   loadProductCategories, loadProducts, saveProducts, loadWarehouses, saveWarehouses,
   loadUsers, loadStock, saveStock, loadMovements, saveMovements,
   loadTransfers, saveTransfers, loadOrders, saveOrders, loadShipments, saveShipments,
-  seedLogisticsCatalogs, validateRecord
+  saveUsers, seedLogisticsCatalogs, validateRecord
 } from '../storage.js';
 import { DEMO_SEED } from './demo-data.fixture.js';
 
@@ -158,6 +158,7 @@ export function loadDemoData(){
   let addedOrders = 0;
   let addedShipments = 0;
   let assignedOrders = 0;
+  let assignedUsers = 0;
 
   for(const spec of DEMO_SEED.products){
     const key = spec.sku.toLowerCase();
@@ -213,6 +214,20 @@ export function loadDemoData(){
     managedWarehouses.set(spec.name, warehouse);
     addedWarehouses++;
   }
+
+  const warehouseManagers = users.filter(user => user.role === 'encargado_bodega');
+  const assignmentTargets = [
+    managedWarehouses.get(DEMO_SEED.warehouses[0].name),
+    managedWarehouses.get(DEMO_SEED.warehouses[1].name)
+  ];
+  const assignedUserIds = new Map(warehouseManagers.map((user, index) => [user.user_id, assignmentTargets[index]?.warehouse_id]));
+  const assignedUsersList = users.map(user => {
+    const warehouseId = assignedUserIds.get(user.user_id);
+    if(warehouseId === undefined || (user.assigned_warehouse_id !== undefined
+      && user.assigned_warehouse_id !== null && user.assigned_warehouse_id !== '')) return user;
+    assignedUsers++;
+    return { ...user, assigned_warehouse_id: warehouseId };
+  });
 
   const movementPlans = DEMO_SEED.movements.filter(plan =>
     managedProducts.has(plan.product) && managedWarehouses.has(plan.warehouse)
@@ -377,9 +392,10 @@ export function loadDemoData(){
   if(addedTransfers > 0) saveTransfers(transfers);
   if(addedOrders > 0) saveOrders(orders);
   if(addedShipments > 0) saveShipments(shipments);
+  if(assignedUsers > 0) saveUsers(assignedUsersList);
 
   const addedSomething = addedProducts + addedWarehouses + addedStock + addedMovements
-    + addedTransfers + addedOrders + addedShipments + assignedOrders > 0;
+    + addedTransfers + addedOrders + addedShipments + assignedOrders + assignedUsers > 0;
 
   const issues = validateDemoSeed();
   if(issues.length > 0){

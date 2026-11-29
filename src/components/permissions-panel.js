@@ -1,4 +1,4 @@
-import { escapeHtml, loadUsers } from '../storage.js';
+import { escapeHtml, loadUsers, loadWarehouses } from '../storage.js';
 import {
   ACTION_KEYS,
   ADMIN_RESOURCE,
@@ -6,6 +6,7 @@ import {
   getEffectivePermission,
   getRoles,
   setRolePermission,
+  setUserWarehouseAssignment,
   setUserRole
 } from '../domain/permissions.js';
 
@@ -67,6 +68,7 @@ export function renderPermissionsPanel(root){
   const roles = getRoles();
   const userSelect = root.querySelector('#permission-user-select');
   const roleSelect = root.querySelector('#permission-user-role-select');
+  const warehouseSelect = root.querySelector('#permission-user-warehouse-select');
   const matrix = root.querySelector('#permission-matrix-body');
   const headRow = root.querySelector('#permission-matrix-head-row');
   const emptyEl = root.querySelector('#permission-matrix-empty');
@@ -76,6 +78,21 @@ export function renderPermissionsPanel(root){
   const previousUser = userSelect.value;
   userSelect.innerHTML = users.map(user => `<option value="${escapeHtml(user.user_id)}">${escapeHtml(user.user_name)}</option>`).join('');
   if(previousUser && users.some(u => String(u.user_id) === previousUser)) userSelect.value = previousUser;
+
+  const selectedUser = users.find(user => String(user.user_id) === userSelect.value) || users[0];
+  if(warehouseSelect){
+    const warehouses = loadWarehouses();
+    warehouseSelect.innerHTML = `<option value="">Sin bodega asignada</option>${warehouses.map(warehouse => {
+      const suffix = warehouse.status === 'activo' ? '' : ' (inactiva)';
+      return `<option value="${escapeHtml(warehouse.warehouse_id)}">${escapeHtml(`${warehouse.name}${suffix}`)}</option>`;
+    }).join('')}`;
+    warehouseSelect.value = selectedUser?.assigned_warehouse_id === undefined
+      ? ''
+      : String(selectedUser.assigned_warehouse_id);
+    warehouseSelect.disabled = selectedUser?.role !== 'encargado_bodega';
+    const applyWarehouse = root.querySelector('#permission-apply-warehouse');
+    if(applyWarehouse) applyWarehouse.disabled = warehouseSelect.disabled;
+  }
 
   const isEmpty = roles.length === 0;
   if(emptyEl) emptyEl.hidden = !isEmpty;
@@ -91,7 +108,6 @@ export function renderPermissionsPanel(root){
     headRow.innerHTML = `<th scope="col">Recurso</th>${roles.map(role => `<th scope="col">${escapeHtml(role.role_label)}</th>`).join('')}`;
   }
   roleSelect.innerHTML = roles.map(role => `<option value="${escapeHtml(role.role_key)}">${escapeHtml(role.role_label)}</option>`).join('');
-  const selectedUser = users.find(u => String(u.user_id) === userSelect.value) || users[0];
   if(selectedUser) roleSelect.value = selectedUser.role;
 
   matrix.innerHTML = RESOURCE_ROWS.map(row => {
@@ -114,6 +130,8 @@ export function wirePermissionsPanel(root, onChange){
   const userSelect = root.querySelector('#permission-user-select');
   const roleSelect = root.querySelector('#permission-user-role-select');
   const applyRole = root.querySelector('#permission-apply-role');
+  const warehouseSelect = root.querySelector('#permission-user-warehouse-select');
+  const applyWarehouse = root.querySelector('#permission-apply-warehouse');
   const matrix = root.querySelector('#permission-matrix-body');
 
   if(userSelect && roleSelect){
@@ -128,6 +146,18 @@ export function wirePermissionsPanel(root, onChange){
     applyRole.addEventListener('click', () => {
       const result = setUserRole(Number(userSelect?.value), roleSelect?.value);
       feedback(root, result.success ? `Cargo actualizado para ${loadUsers().find(u => Number(u.user_id) === Number(userSelect.value))?.user_name || 'el usuario'}.` : (result.error || 'No fue posible actualizar el cargo'), result.success ? 'success' : 'error');
+      renderPermissionsPanel(root);
+      if(result.success && typeof onChange === 'function') onChange(Number(userSelect.value));
+    });
+  }
+
+  if(applyWarehouse){
+    applyWarehouse.addEventListener('click', () => {
+      const result = setUserWarehouseAssignment(Number(userSelect?.value), warehouseSelect?.value);
+      const user = loadUsers().find(item => Number(item.user_id) === Number(userSelect?.value));
+      feedback(root, result.success
+        ? `Bodega asignada para ${user?.user_name || 'el usuario'}.`
+        : (result.error || 'No fue posible asignar la bodega'), result.success ? 'success' : 'error');
       renderPermissionsPanel(root);
       if(result.success && typeof onChange === 'function') onChange(Number(userSelect.value));
     });

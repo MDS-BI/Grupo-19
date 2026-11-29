@@ -20,7 +20,7 @@ export function populateMovementProductSelect(){
   if(prev && [...select.options].some(o => o.value === prev)) select.value = prev;
 }
 
-export function populateMovementWarehouseSelect(){
+export function populateMovementWarehouseSelect(warehouses = listActiveWarehouses()){
   const select = qs('movement-warehouse');
   const prev = select.value;
   select.innerHTML = '';
@@ -28,7 +28,7 @@ export function populateMovementWarehouseSelect(){
   blank.value = '';
   blank.textContent = '-- Selecciona una bodega activa --';
   select.appendChild(blank);
-  listActiveWarehouses().forEach(w => {
+  warehouses.forEach(w => {
     const opt = document.createElement('option');
     opt.value = String(w.warehouse_id);
     opt.textContent = w.name;

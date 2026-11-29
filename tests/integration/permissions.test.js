@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import {
   loadProducts,
+  loadMovements,
+  loadOrders,
   loadReplenishments,
+  loadShipments,
   loadStock,
   loadTransfers,
   loadUserPermissionOverrides,
@@ -16,6 +19,7 @@ import {
   setUserPermissionOverride,
   setUserRole
 } from '../../src/domain/permissions.js';
+import { approveRequest, requestReplenishment } from '../../src/domain/replenishments.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 
@@ -24,6 +28,7 @@ let dom;
 function qs(id){ return document.getElementById(id); }
 function change(el){ el.dispatchEvent(new dom.window.Event('change', { bubbles: true })); }
 function click(el){ el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); }
+function submit(form){ form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); }
 
 function switchUser(userId){
   const select = qs('active-user-select');
@@ -81,6 +86,75 @@ describe('HU-08 roles, landing pages and visibility', () => {
     expect(loadUsers().find((u) => u.user_id === 1).role).toBe('supervisor_inventario');
     expect(qs('nav-admin').hidden).toBe(true);
     expect(qs('view-alerts').hidden).toBe(false);
+  });
+
+  it('lets admin assign a warehouse and limits the manager inventory view and operations', async () => {
+    const { loadDemoData } = await import('../../src/domain/demo-data.js');
+    expect(loadDemoData().success).toBe(true);
+
+    qs('nav-admin').click();
+    const userSelect = qs('permission-user-select');
+    userSelect.value = '2';
+    change(userSelect);
+    qs('permission-user-warehouse-select').value = '1';
+    click(qs('permission-apply-warehouse'));
+    expect(loadUsers().find(user => user.user_id === 2).assigned_warehouse_id).toBe(1);
+    const productId = loadProducts()[0].product_id;
+    for(const warehouseId of [1, 2]){
+      const request = requestReplenishment({ productId, warehouseId, quantity: 1, createdBy: 1 });
+      expect(request.success).toBe(true);
+      expect(approveRequest(request.request.request_id, 1).success).toBe(true);
+    }
+
+    switchUser(2);
+    expect(qs('access-notice').textContent).toContain('Bodega Central Santiago');
+    qs('nav-stock').click();
+    expect(qs('stock-list-body').textContent).toContain('Bodega Central Santiago');
+    expect(qs('stock-list-body').textContent).not.toContain('Bodega Valparaíso');
+
+    qs('nav-movements').click();
+    expect([...qs('movement-warehouse').options].map(option => option.value)).toEqual(['', '1']);
+    const movementCount = loadMovements().length;
+    qs('movement-type').value = 'entrada';
+    qs('movement-product').value = qs('movement-product').options[1].value;
+    qs('movement-warehouse').value = '1';
+    qs('movement-quantity').value = '1';
+    submit(qs('movement-form'));
+    expect(loadMovements()).toHaveLength(movementCount + 1);
+
+    const foreignOption = document.createElement('option');
+    foreignOption.value = '2';
+    foreignOption.textContent = 'Bodega Valparaíso';
+    qs('movement-warehouse').appendChild(foreignOption);
+    qs('movement-warehouse').value = '2';
+    qs('movement-quantity').value = '1';
+    submit(qs('movement-form'));
+    expect(loadMovements()).toHaveLength(movementCount + 1);
+    expect(qs('error-movement-warehouseId').textContent).toContain('Solo puedes');
+
+    qs('tab-movements-shipments').click();
+    const expectedShipmentIds = loadShipments()
+      .filter(shipment => loadOrders().find(order => order.order_id === shipment.order_id)?.warehouse_id === 1)
+      .sort((left, right) => right.shipment_id - left.shipment_id)
+      .map(shipment => shipment.order_id);
+    const visibleShipmentIds = [...qs('shipment-list-body').querySelectorAll('tr')]
+      .map(row => row.querySelector('td')?.textContent);
+    expect(visibleShipmentIds).toEqual(expectedShipmentIds);
+
+    qs('nav-alerts').click();
+    qs('tab-alerts-replenishments').click();
+    expect(qs('replenishment-row-count').textContent).toBe('1');
+    expect(qs('replenishment-list-body').textContent).toContain('Bodega Central Santiago');
+    expect(qs('replenishment-list-body').textContent).not.toContain('Bodega Valparaíso');
+  });
+
+  it('fails closed when a warehouse manager has no assignment', () => {
+    switchUser(2);
+    expect(qs('access-notice').textContent.toLowerCase()).toContain('no tienes una bodega asignada');
+    qs('nav-stock').click();
+    expect(qs('stock-list-body').children).toHaveLength(0);
+    expect(qs('stock-list-empty').hidden).toBe(false);
+    expect([...qs('movement-warehouse').options].map(option => option.value)).toEqual(['']);
   });
 
   it('hides unauthorized navigation and blocks a direct hash route (FR-113, FR-115, SC-043)', () => {

@@ -49,10 +49,11 @@ export function createOrderForMovement(movement){
   return order;
 }
 
-export function listOrders(){
+export function listOrders({ warehouseId } = {}){
   const products = loadProducts();
   const warehouses = loadWarehouses();
   return loadOrders()
+    .filter(order => (warehouseId ? Number(order.warehouse_id) === Number(warehouseId) : true))
     .map(order => ({
       ...order,
       product_name: products.find(p => p.product_id === order.product_id)?.product_name || 'Producto desconocido',

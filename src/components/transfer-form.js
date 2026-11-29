@@ -23,10 +23,11 @@ export function populateTransferProductSelect(){
   populateSelect(qs('transfer-product'), loadProducts().map(p => [String(p.product_id), `${p.product_name} (${p.sku})`]), '-- Selecciona un producto --');
 }
 
-export function populateTransferWarehouseSelects(){
-  const warehouses = listActiveWarehouses().map(w => [String(w.warehouse_id), w.name]);
-  populateSelect(qs('transfer-source'), warehouses, '-- Bodega de origen --');
-  populateSelect(qs('transfer-target'), warehouses, '-- Bodega de destino --');
+export function populateTransferWarehouseSelects({ sourceWarehouses = listActiveWarehouses(), targetWarehouses = listActiveWarehouses() } = {}){
+  const sourceOptions = sourceWarehouses.map(w => [String(w.warehouse_id), w.name]);
+  const targetOptions = targetWarehouses.map(w => [String(w.warehouse_id), w.name]);
+  populateSelect(qs('transfer-source'), sourceOptions, '-- Bodega de origen --');
+  populateSelect(qs('transfer-target'), targetOptions, '-- Bodega de destino --');
 }
 
 export function populateTransferUserSelect(){

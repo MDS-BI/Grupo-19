@@ -66,12 +66,15 @@ Contiene la información de los usuarios que utilizan el sistema de inventario.
 | user_name | string | Nombre del usuario | Obligatorio, no vacío |
 | role | string | Rol del usuario dentro del sistema | Obligatorio |
 | email | string | Correo electrónico del usuario | Formato de correo válido |
-| assigned_warehouse_id | int | Bodega operativa asignada al usuario | FK a WAREHOUSES, puede ser nulo |
+| assigned_warehouse_id | int | Bodega operativa asignada al usuario encargado | FK a WAREHOUSES, puede ser nulo; requerido para que `encargado_bodega` opere |
 
 ## Relaciones entre WAREHOUSES y USERS
 
 - `responsable_id` identifica al usuario responsable principal de la bodega; un usuario puede ser responsable principal de una o varias bodegas.
 - `assigned_warehouse_id` identifica la bodega operativa asignada al usuario; una bodega puede tener varios usuarios asignados.
+- El administrador puede asignar o quitar esta relación desde Roles y permisos; solo aplica al cargo `encargado_bodega`. Si no existe una asignación válida, el encargado falla cerrado y no recibe acceso global.
+- El encargado consulta y opera datos de su bodega asignada, excepto el catálogo global de productos; para transferencias, solo ve las que involucran su bodega y las acciones dependen de si esta es origen o destino. Administrador y supervisor conservan alcance global.
+- La asignación limita las vistas y operaciones simuladas del cliente; no equivale a autenticación ni a una barrera de seguridad del almacenamiento `localStorage`.
 - `responsable_id` referencia a `USERS.user_id`.
 - `assigned_warehouse_id` referencia a `WAREHOUSES.warehouse_id`.
 

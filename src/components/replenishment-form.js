@@ -24,8 +24,8 @@ export function populateReplenishmentProductSelect(){
   populateSelect(qs('replenishment-product'), loadProducts().map(p => [String(p.product_id), `${p.product_name} (${p.sku})`]), '-- Selecciona un producto --');
 }
 
-export function populateReplenishmentWarehouseSelect(){
-  populateSelect(qs('replenishment-warehouse'), listActiveWarehouses().map(w => [String(w.warehouse_id), w.name]), '-- Selecciona una bodega activa --');
+export function populateReplenishmentWarehouseSelect(warehouses = listActiveWarehouses()){
+  populateSelect(qs('replenishment-warehouse'), warehouses.map(w => [String(w.warehouse_id), w.name]), '-- Selecciona una bodega activa --');
 }
 
 const ERROR_FIELDS = ['productId', 'warehouseId', 'quantity', 'observation', 'createdBy'];

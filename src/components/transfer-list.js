@@ -46,6 +46,8 @@ export function renderTransferList(tbody, emptyEl, transfers, { onConfirm, onCan
   }
   emptyEl.hidden = true;
   for(const t of transfers){
+    const mayConfirm = typeof canConfirm === 'function' ? canConfirm(t) : canConfirm;
+    const mayCancel = typeof canCancel === 'function' ? canCancel(t) : canCancel;
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><span class="mono">${escapeHtml(t.transfer_id)}</span></td>
@@ -57,8 +59,8 @@ export function renderTransferList(tbody, emptyEl, transfers, { onConfirm, onCan
     `;
     const actionsTd = document.createElement('td');
     actionsTd.className = 'actions-cell';
-    if(t.status === 'pendiente' && (canConfirm || canCancel)){
-      if(canConfirm){
+    if(t.status === 'pendiente' && (mayConfirm || mayCancel)){
+      if(mayConfirm){
         const confirmBtn = document.createElement('button');
         confirmBtn.type = 'button';
         confirmBtn.className = 'secondary';
@@ -66,7 +68,7 @@ export function renderTransferList(tbody, emptyEl, transfers, { onConfirm, onCan
         confirmBtn.addEventListener('click', () => onConfirm(t));
         actionsTd.appendChild(confirmBtn);
       }
-      if(canCancel){
+      if(mayCancel){
         const cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
         cancelBtn.className = 'danger';

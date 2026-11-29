@@ -102,7 +102,7 @@ describe('module-config', () => {
     const { config, errors } = await loadModuleConfig();
     expect(errors).toEqual([]);
     expect(config.moduleName).toBe('Logística e Inventario | Grupo 19');
-    expect(config.theme.accentColor).toBe('#0f766e');
+    expect(config.theme.accentColor).toBe('#4F46E5');
   });
 
   it('exposes active config and label helpers after setActiveConfig', () => {

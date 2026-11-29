@@ -131,8 +131,13 @@ export function advanceShipmentStatus(shipmentId, actorUserId, targetStatus){
 
 export function listShipments(filters = {}){
   const matchesText = (value, term) => String(value ?? '').toLowerCase().includes(String(term).trim().toLowerCase());
+  const orders = loadOrders();
   return loadShipments()
     .filter(shipment => {
+      if(hasFilter(filters.warehouseId)){
+        const order = orders.find(item => String(item.order_id) === String(shipment.order_id));
+        if(!order || Number(order.warehouse_id) !== Number(filters.warehouseId)) return false;
+      }
       if(hasFilter(filters.term)
         && ![shipment.order_id, shipment.tracking_code].some(value => matchesText(value, filters.term))) return false;
       if(hasFilter(filters.orderId) && !matchesText(shipment.order_id, filters.orderId)) return false;

@@ -247,3 +247,15 @@
 
 - Se conservaron íntegramente las validaciones históricas, incluidos los elementos pendientes CHK017, T031, T036, T048, T065, T067, T107, T136 y T145.
 - No se crearon carpetas ni ramas nuevas y no se ejecutaron pruebas ni implementación; HU-17 queda lista para `/speckit.clarify` o `/speckit.plan`.
+
+## Validación de alcance por bodega y tema vigente — 2026-11-28
+
+**Propósito**: Alinear HU-08 y HU-17 con la asignación operativa por bodega y la Opción 2 elegida, conservando el historial de validación original.
+**Funcionalidad**: [Enlace a spec.md](../spec.md)
+
+- [x] WH08-001 FR-168–FR-175 y SC-090–SC-095 especifican asignación administrativa, filtros, operaciones permitidas, transferencias por origen/destino y panel limitado al encargado.
+- [x] WH08-002 El encargado sin bodega válida falla cerrado; administrador y supervisor conservan alcance global y el catálogo de productos sigue global.
+- [x] WH08-003 Se declara que el alcance de roles y bodegas es una simulación local, no autenticación ni seguridad real.
+- [x] UI17-010 FR-162 y SC-096 fijan Opción 2: tema claro, barra lateral oscura, índigo `#4F46E5`/`#4338CA`, paneles blancos, perfil índigo suave y rojo `#DC2626` reservado a alertas de stock bajo.
+- [x] UI17-011 La referencia a tema oscuro en UI17-003 conserva el contexto histórico de la solicitud original; los criterios visuales vigentes son los de FR-162 y SC-084.
+- [x] DOC-001 `plan.md`, `data-model.md`, `quickstart.md`, `README.md` y `tasks.md` reflejan el alcance vigente sin renumerar historias o requisitos anteriores.

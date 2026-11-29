@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { loadTransfers, loadStock, loadOrders, loadMovements, loadProducts } from '../../src/storage.js';
+import { loadTransfers, loadStock, loadOrders, loadMovements, loadProducts, saveStock } from '../../src/storage.js';
 import { loadDemoData } from '../../src/domain/demo-data.js';
+import { setUserWarehouseAssignment } from '../../src/domain/permissions.js';
+import { requestTransfer } from '../../src/domain/transfers.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 
@@ -11,6 +13,10 @@ let dom;
 
 function qs(id){ return document.getElementById(id); }
 function submit(form){ form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); }
+function switchUser(userId){
+  qs('active-user-select').value = String(userId);
+  qs('active-user-select').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+}
 
 function setupProductAndWarehouses(){
   qs('nav-products').click();
@@ -65,6 +71,38 @@ function fillTransfer({ product = '1', source = '1', target = '2', quantity = '4
 }
 
 describe('User Story 5 - transfer products between warehouses', () => {
+  it('limits manager transfer actions to their assigned warehouse side', () => {
+    expect(setUserWarehouseAssignment(2, 1).success).toBe(true);
+    switchUser(2);
+    qs('nav-transfers').click();
+
+    fillTransfer();
+    submit(qs('transfer-form'));
+    let buttons = [...qs('transfer-list-body').querySelectorAll('button')].map(button => button.textContent);
+    expect(buttons).toContain('Cancelar');
+    expect(buttons).not.toContain('Confirmar');
+
+    saveStock([...loadStock(), {
+      stock_id: 99,
+      product_id: 1,
+      warehouse_id: 2,
+      quantity_available: 10,
+      min_stock_level: 0,
+      update_date: '2026-01-01'
+    }]);
+    expect(requestTransfer({
+      productId: 1,
+      sourceWarehouseId: 2,
+      targetWarehouseId: 1,
+      quantity: 1,
+      createdBy: 1
+    }).success).toBe(true);
+    qs('nav-transfers').click();
+    buttons = [...qs('transfer-list-body').querySelectorAll('button')].map(button => button.textContent);
+    expect(buttons).toContain('Confirmar');
+    expect(buttons.filter(button => button === 'Cancelar')).toHaveLength(1);
+  });
+
   it('creates a pending transfer request (FR-065)', () => {
     fillTransfer();
     submit(qs('transfer-form'));

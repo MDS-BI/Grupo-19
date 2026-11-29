@@ -146,9 +146,11 @@ export function listReplenishments({ status, warehouseId, productId } = {}){
 }
 
 /** Indicadores calculados únicamente a partir de las solicitudes almacenadas. */
-export function replenishmentCounts(){
+export function replenishmentCounts({ warehouseId } = {}){
   const counts = { pendiente: 0, aprobada: 0, recibida: 0, cancelada: 0, total: 0 };
-  for(const request of loadReplenishments()){
+  for(const request of loadReplenishments().filter(request =>
+    warehouseId ? Number(request.warehouse_id) === Number(warehouseId) : true
+  )){
     counts.total += 1;
     if(Object.prototype.hasOwnProperty.call(counts, request.status)) counts[request.status] += 1;
   }

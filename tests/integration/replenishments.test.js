@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { normalizeConfig } from '../../src/module-config.js';
 import { loadReplenishments, loadStock, loadMovements } from '../../src/storage.js';
 import { receiveRequest } from '../../src/domain/replenishments.js';
+import { setUserWarehouseAssignment } from '../../src/domain/permissions.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 
@@ -45,6 +46,7 @@ async function setupData(){
   qs('warehouse-name').value = 'Bodega Central';
   qs('warehouse-location').value = 'Santiago';
   submit(qs('warehouse-form'));
+  expect(setUserWarehouseAssignment(2, 1).success).toBe(true);
 
   qs('nav-movements').click();
   qs('movement-type').value = 'entrada';

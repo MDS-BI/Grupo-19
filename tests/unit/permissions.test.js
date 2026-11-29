@@ -11,6 +11,7 @@ import {
   loadUsers,
   saveProducts,
   saveRolePermissions,
+  saveWarehouses,
   saveUsers,
   seedLogisticsCatalogs
 } from '../../src/storage.js';
@@ -28,6 +29,7 @@ import {
   setActiveUserId,
   setRoleLandingModule,
   setRolePermission,
+  setUserWarehouseAssignment,
   setUserPermissionOverride,
   setUserRole
 } from '../../src/domain/permissions.js';
@@ -150,6 +152,22 @@ describe('HU-08 roles and permissions domain', () => {
     saveUsers(users.map((u) => (u.user_id === 4 ? { ...u, role: 'supervisor_inventario' } : u)));
     expect(loadUsers().find((u) => u.user_id === 4).role).toBe('supervisor_inventario');
     saveRolePermissions(loadRolePermissions());
+  });
+
+  it('assigns only existing warehouses to warehouse managers and supports clearing the assignment', () => {
+    saveWarehouses([
+      { warehouse_id: 11, name: 'Central', location: 'Santiago', status: 'activo' }
+    ]);
+
+    expect(setUserWarehouseAssignment(2, 11).success).toBe(true);
+    expect(loadUsers().find(user => user.user_id === 2).assigned_warehouse_id).toBe(11);
+    expect(setUserWarehouseAssignment(2, '').success).toBe(true);
+    expect(loadUsers().find(user => user.user_id === 2).assigned_warehouse_id).toBeUndefined();
+
+    const invalidWarehouse = setUserWarehouseAssignment(2, 999);
+    expect(invalidWarehouse.success).toBe(false);
+    expect(loadUsers().find(user => user.user_id === 2).assigned_warehouse_id).toBeUndefined();
+    expect(setUserWarehouseAssignment(1, 11).success).toBe(false);
   });
 
   it('registers shipment permissions for all three roles without business-rule forbiddance (T122, FR-130, FR-133)', () => {

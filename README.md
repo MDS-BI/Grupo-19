@@ -46,13 +46,17 @@ La elección queda guardada en el navegador en `localStorage`, bajo la clave `lo
 | Usuario de ejemplo | Rol | Página de inicio | Qué puede hacer cada rol |
 |---|---|---|---|
 | Millaray Antileo | Administrador (`administrador`) | Panel general (`dashboard`) | Gestiona productos, bodegas y el stock mínimo; registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; crea, aprueba y cancela reposiciones; administra permisos. No puede recibir reposiciones. |
-| Tomás Wiegand | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; consulta solo reposiciones aprobadas y registra su recepción. No crea, aprueba ni cancela reposiciones. |
+| Tomás Wiegand | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos solo en su bodega asignada; crea transferencias desde ella, confirma las que recibe y cancela las que origina; crea y actualiza envíos asociados a sus órdenes; consulta solo reposiciones aprobadas para ella y registra su recepción. No crea, aprueba ni cancela reposiciones. |
 | Yasmina Haddad | Supervisor de inventario (`supervisor_inventario`) | Alertas (`alerts`) | Supervisa alertas de stock mínimo y consulta el resto de vistas permitidas; crea solicitudes de reposición y crea o actualiza envíos. No registra ni ajusta movimientos, no opera transferencias y no aprueba, cancela ni recibe reposiciones. |
-| Sebastián Quispe | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos; crea, confirma y cancela transferencias; crea y actualiza envíos; consulta solo reposiciones aprobadas y registra su recepción. No crea, aprueba ni cancela reposiciones. |
+| Sebastián Quispe | Encargado de bodega (`encargado_bodega`) | Movimientos (`movements`) | Registra y ajusta movimientos solo en su bodega asignada; crea transferencias desde ella, confirma las que recibe y cancela las que origina; crea y actualiza envíos asociados a sus órdenes; consulta solo reposiciones aprobadas para ella y registra su recepción. No crea, aprueba ni cancela reposiciones. |
+
+El administrador asigna o quita la bodega de cada encargado desde **Roles y permisos**. Si un encargado no tiene una asignación válida, no recibe acceso global ni puede completar operaciones de bodega hasta que se le asigne una. El catálogo de productos permanece global; administrador y supervisor conservan alcance global conforme a sus permisos. Estos controles son una simulación local en el navegador, no autenticación real.
 
 ## Logística e Inventario
 
 This feature shows six sections in the sidebar: **Productos**, **Bodegas**, **Stock**, **Movimientos**, **Transferencias** and **Alertas**. **Seguimiento de envíos** and **Órdenes** live as Movimientos tabs, **Reposiciones** lives as an Alertas tab, and the permission panel opens from the top bar. See `specs/002-logistica-inventario/` (`spec.md`, `plan.md`, `data-model.md`, `MER.md`, `contracts/`) for the full specification.
+
+La interfaz vigente mantiene la Opción 2: tema claro, barra lateral oscura y acento índigo. El rojo se reserva para alertas de stock bajo.
 
 **Nota T017 (2026-11-25)**: el formulario de Productos ya no pide "Usuario que registra". `created_by`, `updated_by` y el actor de los cambios de estado se toman del usuario activo de la cabecera; si no es válido, la operación se rechaza.
 

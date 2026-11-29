@@ -21,7 +21,7 @@ import { loadDemoData } from './domain/demo-data.js';
 
 import { createProduct, updateProduct, setProductStatus, searchProducts } from './domain/products.js';
 import { createWarehouse, updateWarehouse, setWarehouseStatus, listActiveWarehouses, searchWarehouses } from './domain/warehouses.js';
-import { listStock, getProductTotal, setMinStockLevel } from './domain/stock.js';
+import { listStock, setMinStockLevel } from './domain/stock.js';
 import { registerMovement, listMovements } from './domain/movements.js';
 import { listOrders } from './domain/orders.js';
 import { requestTransfer, confirmTransfer, cancelTransfer, listTransfers } from './domain/transfers.js';
@@ -91,6 +91,46 @@ let lastHash = '';
 
 function getActiveRole(){ return activeUser ? activeUser.role : ''; }
 function getActiveUserId(){ return activeUser ? Number(activeUser.user_id) : undefined; }
+function activeWarehouseScopeId(){
+  if(getActiveRole() !== 'encargado_bodega') return undefined;
+  const warehouseId = Number(activeUser?.assigned_warehouse_id);
+  return Number.isInteger(warehouseId) && warehouseId > 0
+    && loadWarehouses().some(warehouse => Number(warehouse.warehouse_id) === warehouseId)
+    ? warehouseId
+    : null;
+}
+function warehouseQueryScope(){
+  const scopeId = activeWarehouseScopeId();
+  return scopeId === null ? -1 : scopeId;
+}
+function scopedWarehouses({ activeOnly = false } = {}){
+  const warehouses = activeOnly ? listActiveWarehouses() : loadWarehouses();
+  const scopeId = activeWarehouseScopeId();
+  if(scopeId === undefined) return warehouses;
+  if(scopeId === null) return [];
+  return warehouses.filter(warehouse => Number(warehouse.warehouse_id) === scopeId);
+}
+function currentUserCanUseWarehouse(warehouseId){
+  const scopeId = activeWarehouseScopeId();
+  return scopeId === undefined || (scopeId !== null && Number(warehouseId) === scopeId);
+}
+function warehouseScopeMessage(){
+  return activeWarehouseScopeId() === null
+    ? 'El encargado de bodega no tiene una bodega asignada. Un administrador debe asignarla desde Roles y permisos.'
+    : 'Solo puedes consultar y operar la bodega asignada a tu perfil.';
+}
+function activeProfileNotice(){
+  const base = `Perfil activo (simulación): ${activeUser.user_name} — ${roleLabel(activeUser.role)}. Sin autenticación real ni seguridad.`;
+  if(getActiveRole() !== 'encargado_bodega') return { message: base, severity: 'info' };
+  const warehouseId = activeWarehouseScopeId();
+  if(warehouseId === null) return { message: `${base} No tienes una bodega asignada; el acceso operativo está bloqueado.`, severity: 'warning' };
+  const warehouse = loadWarehouses().find(item => Number(item.warehouse_id) === warehouseId);
+  return { message: `${base} Alcance: ${warehouse?.name || 'bodega asignada'}.`, severity: 'info' };
+}
+function applyWarehouseScope(filters = {}){
+  const warehouseId = warehouseQueryScope();
+  return warehouseId === undefined ? filters : { ...filters, warehouseId };
+}
 function currentCan(action){ return canPerform(getActiveRole(), action, getActiveUserId()); }
 function currentCanModule(moduleName){ return canAccessModule(getActiveRole(), moduleName, getActiveUserId()); }
 function currentCanAdminPanel(){ return getEffectivePermission(getActiveRole(), 'panel', ADMIN_RESOURCE, getActiveUserId()); }
@@ -326,7 +366,7 @@ function showModule(name, opts = {}){
   }
   if(name === 'movements'){
     populateMovementProductSelect();
-    populateMovementWarehouseSelect();
+    populateMovementWarehouseSelect(scopedWarehouses({ activeOnly: true }));
     populateMovementFilterSelects();
     refreshMovements();
     activateTab('movements', tab);
@@ -334,7 +374,14 @@ function showModule(name, opts = {}){
   }
   if(name === 'transfers'){
     populateTransferProductSelect();
-    populateTransferWarehouseSelects();
+    const scopeId = activeWarehouseScopeId();
+    const sourceWarehouses = scopedWarehouses({ activeOnly: true });
+    const targetWarehouses = scopeId === undefined
+      ? listActiveWarehouses()
+      : scopeId === null
+        ? []
+        : listActiveWarehouses().filter(warehouse => Number(warehouse.warehouse_id) !== scopeId);
+    populateTransferWarehouseSelects({ sourceWarehouses, targetWarehouses });
     populateTransferFilterSelects();
     refreshTransfers();
   }
@@ -344,7 +391,7 @@ function showModule(name, opts = {}){
     activateTab('alerts', tab);
     if(alias === 'replenishments'){
       populateReplenishmentProductSelect();
-      populateReplenishmentWarehouseSelect();
+      populateReplenishmentWarehouseSelect(scopedWarehouses({ activeOnly: true }));
       populateReplenishmentFilterSelects();
       if(opts.newRecord) clearReplenishmentForm();
       if(opts.newRecord || opts.focusForm){
@@ -355,6 +402,9 @@ function showModule(name, opts = {}){
     }
   }
   applyPermissionUiState();
+  if(activeWarehouseScopeId() === null && qs('access-notice')?.hidden){
+    setAccessNotice(warehouseScopeMessage(), 'warning');
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -434,7 +484,7 @@ function populateFilterSelect(select, items, blankLabel){
 }
 
 function productOptions(){ return loadProducts().map(p => [String(p.product_id), `${p.product_name} (${p.sku})`]); }
-function warehouseOptions(){ return loadWarehouses().map(w => [String(w.warehouse_id), w.name]); }
+function warehouseOptions(){ return scopedWarehouses().map(w => [String(w.warehouse_id), w.name]); }
 
 function populateStockFilterSelects(){
   populateFilterSelect(qs('stock-filter-product'), productOptions(), 'Todos los productos');
@@ -503,7 +553,9 @@ function handleProductSubmit(ev){
 
 function refreshWarehouses(){
   if(!guardModuleAccess('warehouses', { silent: true })) return;
-  renderWarehouseList(qs('warehouse-list-body'), qs('warehouse-list-empty'), searchWarehouses(qs('warehouse-search').value), {
+  const warehouses = searchWarehouses(qs('warehouse-search').value)
+    .filter(warehouse => scopedWarehouses().some(scoped => scoped.warehouse_id === warehouse.warehouse_id));
+  renderWarehouseList(qs('warehouse-list-body'), qs('warehouse-list-empty'), warehouses, {
     canManage: currentCan('warehouses.manage'),
     onEdit: (w) => {
       if(!guardAction('warehouses.manage', 'Solo el administrador puede editar bodegas.')) return;
@@ -538,7 +590,7 @@ function refreshStock(){
   const productId = qs('stock-filter-product').value;
   const warehouseId = qs('stock-filter-warehouse').value;
   const canConfigureMin = currentCan('stock.configure_min');
-  renderStockList(qs('stock-list-body'), qs('stock-list-empty'), listStock({ productId, warehouseId }), {
+  renderStockList(qs('stock-list-body'), qs('stock-list-empty'), listStock(applyWarehouseScope({ productId, warehouseId })), {
     canConfigureMin,
     onSaveMinLevel: (stockId, value) => {
       if(!guardAction('stock.configure_min', 'Solo el administrador puede configurar el nivel mínimo de stock.')) {
@@ -549,21 +601,24 @@ function refreshStock(){
       return result;
     }
   });
-  renderStockTotal(qs('stock-product-total'), productId ? getProductTotal(productId) : '—');
+  const total = productId
+    ? listStock(applyWarehouseScope({ productId })).reduce((sum, record) => sum + Number(record.quantity_available || 0), 0)
+    : '—';
+  renderStockTotal(qs('stock-product-total'), total);
 }
 
 function refreshMovements(){
   if(!guardModuleAccess('movements', { silent: true })) return;
   const productId = qs('movement-filter-product').value;
   const warehouseId = qs('movement-filter-warehouse').value;
-  renderMovementList(qs('movement-list-body'), qs('movement-list-empty'), listMovements({ productId, warehouseId }), {
+  renderMovementList(qs('movement-list-body'), qs('movement-list-empty'), listMovements(applyWarehouseScope({ productId, warehouseId })), {
     canAdjust: currentCan('movements.adjust'),
     onAdjust: (movement, adjustmentType) => {
       if(!guardAction('movements.adjust', 'No tienes permisos para registrar ajustes de inventario con el perfil activo.')) return;
       prefillAdjustment(movement, adjustmentType);
     }
   });
-  renderOrderList(qs('order-list-body'), qs('order-list-empty'), listOrders());
+  renderOrderList(qs('order-list-body'), qs('order-list-empty'), listOrders({ warehouseId: warehouseQueryScope() }));
 }
 
 function isValidActiveUser(){
@@ -575,6 +630,10 @@ function handleMovementSubmit(ev){
   if(!guardAction('movements.register', 'No tienes permisos para registrar movimientos con el perfil activo.')) return;
   if(!guardModuleAccess('movements', { silent: true })) return;
   const payload = collectMovementPayload();
+  if(!currentUserCanUseWarehouse(payload.warehouseId)){
+    showMovementErrors({ warehouseId: warehouseScopeMessage() });
+    return;
+  }
   if(!isValidActiveUser()){
     showMovementErrors({ userId: 'No existe un usuario activo válido para registrar el movimiento' });
     return;
@@ -604,11 +663,17 @@ function refreshTransfers(){
     sourceWarehouseId: qs('transfer-filter-source')?.value,
     targetWarehouseId: qs('transfer-filter-target')?.value
   };
+  const warehouseScope = warehouseQueryScope();
+  if(warehouseScope !== undefined) filters.sourceOrTargetWarehouseId = warehouseScope;
   renderTransferList(qs('transfer-list-body'), qs('transfer-list-empty'), listTransfers(filters), {
-    canConfirm: currentCan('transfers.confirm'),
-    canCancel: currentCan('transfers.cancel'),
+    canConfirm: (transfer) => currentCan('transfers.confirm') && currentUserCanUseWarehouse(transfer.target_warehouse_id),
+    canCancel: (transfer) => currentCan('transfers.cancel') && currentUserCanUseWarehouse(transfer.source_warehouse_id),
     onConfirm: (t) => {
       if(!guardAction('transfers.confirm', 'No tienes permisos para confirmar transferencias con el perfil activo.')) return;
+      if(!currentUserCanUseWarehouse(t.target_warehouse_id)){
+        setAccessNotice(warehouseScopeMessage(), 'warning');
+        return;
+      }
       if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para confirmar la transferencia.', 'error'); return; }
       const result = confirmTransfer(t.transfer_id, activeUser.user_id);
       if(!result.success) setAccessNotice(result.error, 'error');
@@ -617,6 +682,10 @@ function refreshTransfers(){
     },
     onCancel: (t) => {
       if(!guardAction('transfers.cancel', 'No tienes permisos para cancelar transferencias con el perfil activo.')) return;
+      if(!currentUserCanUseWarehouse(t.source_warehouse_id)){
+        setAccessNotice(warehouseScopeMessage(), 'warning');
+        return;
+      }
       if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para cancelar la transferencia.', 'error'); return; }
       const result = cancelTransfer(t.transfer_id, activeUser.user_id);
       if(!result.success) setAccessNotice(result.error, 'error');
@@ -630,6 +699,10 @@ function handleTransferSubmit(ev){
   if(!guardAction('transfers.create', 'No tienes permisos para crear transferencias con el perfil activo.')) return;
   if(!guardModuleAccess('transfers', { silent: true })) return;
   const payload = collectTransferPayload();
+  if(!currentUserCanUseWarehouse(payload.sourceWarehouseId)){
+    showTransferErrors({ sourceWarehouseId: warehouseScopeMessage() });
+    return;
+  }
   if(!isValidActiveUser()){
     showTransferErrors({ createdBy: 'No existe un usuario activo válido para registrar la transferencia' });
     return;
@@ -643,15 +716,21 @@ function handleTransferSubmit(ev){
 
 function refreshShipments(){
   if(!guardModuleAccess('shipments', { silent: true })) return;
-  populateShipmentOrderSelect();
+  const warehouseId = warehouseQueryScope();
+  populateShipmentOrderSelect({ warehouseId });
   const filters = {
     term: qs('shipment-search')?.value,
     status: qs('shipment-filter-status')?.value
   };
-  renderShipmentList(qs('shipment-list-body'), qs('shipment-list-empty'), listShipments(filters), {
+  renderShipmentList(qs('shipment-list-body'), qs('shipment-list-empty'), listShipments({ ...filters, warehouseId }), {
     canUpdateStatus: currentCan('shipments.update_status'),
     onAdvance: (shipment) => {
       if(!guardAction('shipments.update_status', 'No tienes permisos para actualizar el estado del envío con el perfil activo.')) return;
+      const order = listOrders().find(item => String(item.order_id) === String(shipment.order_id));
+      if(!currentUserCanUseWarehouse(order?.warehouse_id)){
+        setAccessNotice(warehouseScopeMessage(), 'warning');
+        return;
+      }
       if(!isValidActiveUser()){
         setAccessNotice('No existe un usuario activo válido para actualizar el envío.', 'error');
         return;
@@ -670,6 +749,11 @@ function handleShipmentSubmit(ev){
   if(!guardAction('shipments.create', 'No tienes permisos para registrar envíos con el perfil activo.')) return;
   if(!guardModuleAccess('shipments', { silent: true })) return;
   const payload = collectShipmentPayload();
+  const order = listOrders().find(item => String(item.order_id) === String(payload.orderId));
+  if(!currentUserCanUseWarehouse(order?.warehouse_id)){
+    showShipmentErrors({ orderId: warehouseScopeMessage() });
+    return;
+  }
   if(!isValidActiveUser()){
     showShipmentErrors({ createdBy: 'No existe un usuario activo válido para registrar el envío' });
     return;
@@ -686,12 +770,12 @@ function refreshAlerts(){
   const productId = qs('alert-filter-product').value;
   const warehouseId = qs('alert-filter-warehouse').value;
   const canCreateRequest = currentCan('replenishments.create');
-  renderAlertList(qs('alert-list-body'), qs('alert-list-empty'), listAlerts({ productId, warehouseId }), {
+  renderAlertList(qs('alert-list-body'), qs('alert-list-empty'), listAlerts(applyWarehouseScope({ productId, warehouseId })), {
     canCreate: canCreateRequest,
     onCreateRequest: (alert) => {
       if(!guardAction('replenishments.create', 'No tienes permisos para crear solicitudes de reposición con el perfil activo.')) return;
       populateReplenishmentProductSelect();
-      populateReplenishmentWarehouseSelect();
+      populateReplenishmentWarehouseSelect(scopedWarehouses({ activeOnly: true }));
       prefillReplenishmentFromAlert({ productId: alert.product_id, warehouseId: alert.warehouse_id, quantity: alert.deficit });
       const origin = qs('replenishment-form-origin');
       if(origin) origin.textContent = 'Origen: alerta HU-06';
@@ -718,8 +802,9 @@ function refreshReplenishments(){
   const status = managerOnly ? 'aprobada' : statusSelect?.value;
   const productId = qs('replenishment-filter-product').value;
   const warehouseId = qs('replenishment-filter-warehouse').value;
-  renderReplenishmentCounts(replenishmentCounts());
-  renderReplenishmentList(qs('replenishment-list-body'), qs('replenishment-list-empty'), listReplenishments({ status, productId, warehouseId }), {
+  const scopedFilters = applyWarehouseScope({ status, productId, warehouseId });
+  renderReplenishmentCounts(replenishmentCounts({ warehouseId: warehouseQueryScope() }));
+  renderReplenishmentList(qs('replenishment-list-body'), qs('replenishment-list-empty'), listReplenishments(scopedFilters), {
     canApprove: currentCan('replenishments.approve'),
     canCancel: currentCan('replenishments.cancel'),
     canReceive: currentCan('replenishments.receive'),
@@ -741,6 +826,10 @@ function refreshReplenishments(){
     },
     onReceive: (request) => {
       if(!guardAction('replenishments.receive', 'Solo el encargado de bodega puede registrar la recepción con el perfil activo.')) return;
+      if(!currentUserCanUseWarehouse(request.warehouse_id)){
+        setAccessNotice(warehouseScopeMessage(), 'warning');
+        return;
+      }
       if(!isValidActiveUser()){ setAccessNotice('No existe un usuario activo válido para recibir la reposición.', 'error'); return; }
       const result = receiveRequest(request.request_id, activeUser.user_id);
       if(!result.success) setAccessNotice(result.error, 'error');
@@ -999,7 +1088,8 @@ function onActiveUserChange(){
     activeUser = user;
     setActiveUserId(user.user_id);
     navigateToModule(resolveLandingModule(user.role, user.user_id).module);
-    setAccessNotice(`Perfil activo (simulación): ${user.user_name} — ${roleLabel(user.role)}. Sin autenticación real ni seguridad.`, 'info');
+    const notice = activeProfileNotice();
+    setAccessNotice(notice.message, notice.severity);
     return;
   }
   navigateToModule('dashboard');
@@ -1007,12 +1097,16 @@ function onActiveUserChange(){
 
 function refreshAfterPermissionChange(changedUserId){
   populateActiveUserSelect();
-  if(changedUserId !== undefined){
+  if(changedUserId !== undefined && Number(changedUserId) === getActiveUserId()){
     const updated = loadUsers().find(u => Number(u.user_id) === Number(changedUserId));
     if(updated) activeUser = updated;
   }
   applyPermissionUiState();
   navigateToModule(currentCanAdminPanel() ? 'admin' : currentLanding());
+  if(activeUser){
+    const notice = activeProfileNotice();
+    setAccessNotice(notice.message, notice.severity);
+  }
 }
 
 function handleHashChange(){
@@ -1068,7 +1162,7 @@ function wireEvents(){
       if(parent === 'movements' && tab === 'shipments') refreshShipments();
       if(parent === 'alerts' && tab === 'replenishments'){
         populateReplenishmentProductSelect();
-        populateReplenishmentWarehouseSelect();
+        populateReplenishmentWarehouseSelect(scopedWarehouses({ activeOnly: true }));
         refreshReplenishments();
       }
     });
@@ -1096,6 +1190,9 @@ function wireEvents(){
           status.classList.add('is-error');
         }
         return;
+      }
+      if(activeUser){
+        activeUser = loadUsers().find(user => Number(user.user_id) === getActiveUserId()) || activeUser;
       }
       renderDashboard(getActiveRole(), getActiveUserId());
       if(result.message){
@@ -1192,10 +1289,12 @@ export function initApp(resolved){
   if(window.location.hash !== bootHash) window.location.hash = bootHash;
 
   if(activeUser){
-    setAccessNotice(raw && !hashAllowed
-      ? 'Acceso no disponible para el perfil activo. Sección restringida (simulación, sin seguridad real).'
-      : `Perfil activo (simulación): ${activeUser.user_name} — ${roleLabel(activeUser.role)}. Sin autenticación real ni seguridad.`,
-      raw && !hashAllowed ? 'warning' : 'info');
+    if(raw && !hashAllowed){
+      setAccessNotice('Acceso no disponible para el perfil activo. Sección restringida (simulación, sin seguridad real).', 'warning');
+    } else {
+      const notice = activeProfileNotice();
+      setAccessNotice(notice.message, notice.severity);
+    }
   }
 }
 

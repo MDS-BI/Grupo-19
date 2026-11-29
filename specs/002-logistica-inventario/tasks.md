@@ -894,7 +894,23 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
 | `.cell-strong` | `#f2f8ff` | 17.15 / 14.69 / 13.07 | PASS ≥4.5:1 |
 
   - Duplicados 2026-11-29: `--topbar-h` tiene 1 definición base y 0 en media queries; `.topbar`, `.card` y `.stat-grid--dashboard` tienen 1 definición base cada uno; `.card--quick-actions` tiene 0 reglas. Solo permanecen overrides responsivos intencionales dentro de `@media`.
+  - Nota de vigencia: la medición sobre fondos oscuros registra el estado inspeccionado en T190; Fase 24 fija el tema claro como diseño vigente y FR-162/SC-084 describen el criterio actual.
 - [X] T191 [US17] Ejecutar `npm run lint`, `npm run format:check`, `npm run analyze`, `npx vitest run` y `npm run build`, y registrar en `specs/002-logistica-inventario/tasks.md` el recuento de archivos/pruebas, el estado del build y la ausencia de advertencias relevantes antes de declarar terminada la fase (SC-083–SC-089).
   - Evidencia 2026-11-29: `npm run lint`, `npm run format:check` y `npm run analyze` finalizan con `Missing script` (no están definidos en `package.json`); `npx vitest run` → 35 archivos/327 pruebas OK; `npm run build` → `✓ built in 1.27s`, 46 módulos, sin advertencias relevantes; `git diff --check` limpio.
 
 **Checkpoint de HU-17**: las nuevas pruebas pasan antes de la implementación, no queda ninguna llamada `alert()` en `src/app.js`, la evidencia de contraste y estilos queda registrada en este archivo y la suite permanece en verde; cualquier regresión detiene la fase.
+
+## Fase 24: Aislamiento por bodega y tema vigente
+
+**Objetivo**: Completar la asignación y el alcance operativo por bodega para encargados, manteniendo el tema claro elegido y sin sobrescribir los cambios de otras personas.
+
+- [x] T192 [P] [US8] Añadir y actualizar pruebas unitarias/de integración para asignación válida, retiro de asignación, rechazo de usuario o bodega inválidos, encargado sin asignación, filtros por bodega y acciones de transferencia por origen/destino en `tests/unit/permissions.test.js`, `tests/unit/demo-data.test.js`, `tests/integration/permissions.test.js`, `tests/integration/transfers.test.js`, `tests/integration/shipments.test.js` y `tests/integration/replenishments.test.js` (FR-168–FR-175, SC-090–SC-095).
+- [x] T193 [US8] Aplicar la asignación de bodega y el fallo cerrado en `src/app.js`, `src/domain/permissions.js`, `src/domain/demo-data.js`, los dominios operativos y sus formularios/listas; mantener el catálogo de productos global y el alcance global de administrador/supervisor (FR-168–FR-175).
+- [x] T194 [US17] Mantener la Opción 2 en `src/styles.css` y `src/module-config.js`: tema claro, barra lateral oscura, acento índigo, paneles limpios, banner compacto, tablas espaciadas y rojo reservado a alertas de stock bajo; actualizar pruebas de configuración (FR-162, SC-096).
+- [x] T195 [P] Documentar las reglas de asignación, tema y verificación manual en `spec.md`, `plan.md`, `data-model.md`, `quickstart.md`, `README.md` y `checklists/requirements.md`, conservando las numeraciones históricas.
+- [x] T196 Ejecutar `npx vitest run`, `npm run build` y `git diff --check`; registrar los resultados y resolver cualquier regresión (SC-090–SC-096).
+  - Evidencia 2026-11-28: `npx vitest run` → 35 archivos/331 pruebas OK; `npm run build` → 46 módulos, `built in 220ms`; `git diff --check` limpio. La suite confirmó el fixture explícito de bodega para el encargado en reposiciones.
+- [x] T197 Revisar el diff final para confirmar que no se alteraron cambios ajenos ni lógica fuera del alcance y que todos los artefactos documentales coinciden con la implementación.
+  - Evidencia 2026-11-28: los 31 archivos modificados corresponden a estilos/configuración, asignación y filtros por bodega, cobertura asociada y documentación de la feature; sin cambios fuera del alcance y sin commit/push.
+
+**Criterio de cierre**: T192–T195 completadas; suite completa y build correctos; diff limpio; el tema elegido y el aislamiento por bodega documentados y probados.

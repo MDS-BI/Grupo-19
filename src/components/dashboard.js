@@ -1,11 +1,11 @@
 import {
-  loadProducts, loadWarehouses, loadStock,
-  loadMovements, loadTransfers, escapeHtml
+  loadProducts, loadWarehouses, loadUsers, escapeHtml
 } from '../storage.js';
 import { listMovements } from '../domain/movements.js';
 import { listTransfers } from '../domain/transfers.js';
 import { listAlerts } from '../domain/alerts.js';
 import { listReplenishments, replenishmentCounts } from '../domain/replenishments.js';
+import { listStock } from '../domain/stock.js';
 import { getDemoDataSummary } from '../domain/demo-data.js';
 
 function setText(id, value){
@@ -160,25 +160,32 @@ function renderDemoStatus(){
 export function renderDashboard(role = '', userId){
   const products = loadProducts();
   const warehouses = loadWarehouses();
-  const stock = loadStock();
-  const movements = loadMovements();
-  const transfers = loadTransfers();
-  const movementRows = listMovements();
-  const transferRows = listTransfers();
-  const alerts = listAlerts();
-  const replenishmentRows = listReplenishments();
+  const activeUser = loadUsers().find(user => Number(user.user_id) === Number(userId));
+  const managerScope = role === 'encargado_bodega';
+  const assignedId = Number(activeUser?.assigned_warehouse_id);
+  const warehouseId = managerScope
+    ? Number.isInteger(assignedId) && assignedId > 0
+      && warehouses.some(warehouse => Number(warehouse.warehouse_id) === assignedId)
+      ? assignedId
+      : -1
+    : undefined;
+  const movementRows = listMovements({ warehouseId });
+  const transferRows = listTransfers(managerScope ? { sourceOrTargetWarehouseId: warehouseId } : {});
+  const alerts = listAlerts({ warehouseId });
+  const replenishmentRows = listReplenishments({ warehouseId });
   const pendingReplenishments = replenishmentRows.filter(r => r.status === 'pendiente');
   const pendingTransfers = transferRows.filter(t => t.status === 'pendiente');
-  const activeWarehouses = warehouses.filter(w => w.status === 'activo');
-  const totalUnits = stock.reduce((sum, record) => sum + Number(record.quantity_available || 0), 0);
+  const activeWarehouses = warehouses.filter(w => w.status === 'activo'
+    && (!managerScope || Number(w.warehouse_id) === warehouseId));
+  const totalUnits = listStock({ warehouseId }).reduce((sum, record) => sum + Number(record.quantity_available || 0), 0);
 
   setText('stat-products', products.length);
   setText('stat-warehouses', activeWarehouses.length);
   setText('stat-units', formatNumber(totalUnits));
-  setText('stat-movements', movements.length);
+  setText('stat-movements', movementRows.length);
   setText('stat-transfers', pendingTransfers.length);
   setText('stat-alerts', alerts.length);
-  setText('stat-replenishment-pending', replenishmentCounts().pendiente);
+  setText('stat-replenishment-pending', replenishmentCounts({ warehouseId }).pendiente);
   setText('dashboard-pending-count', pendingTransfers.length);
 
   const lastUpdate = document.getElementById('dashboard-last-update');

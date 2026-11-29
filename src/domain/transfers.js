@@ -41,6 +41,9 @@ function matchesTransferFilters(transfer, filters = {}){
   if(hasFilter(filters.productId) && Number(transfer.product_id) !== Number(filters.productId)) return false;
   if(hasFilter(filters.sourceWarehouseId) && Number(transfer.source_warehouse_id) !== Number(filters.sourceWarehouseId)) return false;
   if(hasFilter(filters.targetWarehouseId) && Number(transfer.target_warehouse_id) !== Number(filters.targetWarehouseId)) return false;
+  if(hasFilter(filters.sourceOrTargetWarehouseId)
+    && Number(transfer.source_warehouse_id) !== Number(filters.sourceOrTargetWarehouseId)
+    && Number(transfer.target_warehouse_id) !== Number(filters.sourceOrTargetWarehouseId)) return false;
   return true;
 }
 
