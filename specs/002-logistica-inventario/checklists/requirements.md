@@ -52,7 +52,7 @@
 
 ### Consistencia de Planeación y Tareas
 
-- [x] CHK006 `plan.md` lista `spec.md`, `research.md`, `quickstart.md`, `checklists/`, `MER_logisica_visual.jpeg` y `contracts/`.
+- [x] CHK006 `plan.md` lista `spec.md`, `research.md`, `quickstart.md`, `checklists/`, `MER_logisica_VISUAL.jpeg` y `contracts/`.
 - [x] CHK007 `tasks.md` declara US7 en el formato, en dependencias entre fases, en dependencias entre historias y en la estrategia de entrega.
 - [x] CHK008 El orden canónico es Fase 9 = US7 y Fase 10 = Pulido, con nota de trazabilidad para T069–T080.
 - [x] CHK009 T002 ya no propone restaurar `a0062c0^`; quedó sustituida por una verificación no destructiva del estado actual.

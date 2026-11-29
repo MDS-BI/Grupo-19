@@ -26,7 +26,7 @@ npx vitest run
 npm run build
 ```
 
-Estos comandos corresponden a T066 y no se ejecutaron durante la reconciliación documental de 2026-11-17. T110 los ejecutó después para HU-09 y T152 registró la verificación final de 2026-11-25: 34 archivos/304 pruebas OK y build correcto. T067 sigue pendiente de la validación manual escenario por escenario de US1–US8.
+Estos comandos corresponden a T066 y no se ejecutaron durante la reconciliación documental de 2026-11-17. T110 y T152 registraron ejecuciones históricas. La verificación vigente con `npx vitest run` (2026-11-28) dio 35 archivos/323 pruebas OK; build correcto registrado en ejecuciones anteriores. T067 sigue pendiente de la validación manual escenario por escenario de US1–US8.
 
 ## Recorrido funcional
 

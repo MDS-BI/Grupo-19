@@ -51,7 +51,7 @@ specs/002-logistica-inventario/
 ├── quickstart.md
 ├── data-model.md
 ├── MER.md
-├── MER_logisica_visual.jpeg
+├── MER_logisica_VISUAL.jpeg
 ├── contracts/
 │   ├── entity-storage.md
 │   └── logistics-storage.md
@@ -71,7 +71,7 @@ src/
 ├── module-config.js
 ├── components/
 │   ├── shell.js          (marco del espacio de trabajo: barra superior, logotipo SVG, barra lateral con las pantallas base y logísticas, estado de módulo activo)
-│   ├── dashboard.js      (vista de inicio: cuadrícula de acciones rápidas + tarjetas de estadísticas en vivo)
+│   ├── dashboard.js      (histórico, no vigente: antes «cuadrícula de acciones rápidas + tarjetas de estadísticas en vivo»; ahora solo cuatro indicadores)
 │   ├── entity-form.js    (formulario de creación/edición de entidades base, con campos personalizados)
 │   ├── document-form.js  (formulario de creación/edición de documentos base, con campos personalizados y ciclo de vida de estados)
 │   ├── product-form.js / product-list.js       (US1 — productos)
@@ -95,13 +95,12 @@ src/
 
 tests/
 ├── unit/
-├── integration/
-└── setup/
+└── integration/
 ```
 
 **Decisión de Estructura**: Una aplicación Vite simple con un único punto de entrada HTML, un pequeño conjunto de módulos JavaScript y CSS en un archivo separado. Se usará localStorage para la persistencia de modo que la aplicación permanezca ligera y autónoma. El módulo base (Entidad/Documento, `entity-form.js`/`document-form.js`) se conserva intacto para no introducir regresiones (ver FR-001–039), mientras que el dominio de Logística e Inventario se construye como una capa adicional: `src/storage.js` concentra los esquemas, la persistencia y los helpers de validación/saneamiento compartidos por las entidades logísticas (`PRODUCTS`, `PRODUCT_CATEGORIES`, `WAREHOUSES`, `USERS`, `STOCK`, `INVENTORY_TRANSACTIONS`, `STOCK_TRANSFERS`, `REPLENISHMENT_REQUESTS`); `src/domain/` concentra las reglas de negocio de cada historia de usuario (productos, bodegas, movimientos, transferencias, stock, alertas y reposiciones) desacopladas de la interfaz; y `src/components/` añade un formulario y un listado por historia de usuario junto a los componentes base. `shell.js` posee el marco del espacio de trabajo ERP — un logotipo monograma SVG en línea derivado del nombre del módulo, la barra superior y la barra lateral de módulos (históricamente con Reposiciones; vigente con Productos, Bodegas, Stock, Movimientos, Transferencias y Alertas según HU-12/HU-14) — envolviendo todas las vistas para que la marca y la navegación permanezcan consistentes sin duplicar marcado. `dashboard.js` renderizaba históricamente botones de acción rápida y ahora solo las cuatro tarjetas de indicadores de la pantalla de entrada, leyendo los recuentos del almacenamiento cada vez que se vuelve visible. `module-config.js` centraliza todos los puntos de adaptación — nombre del módulo, etiquetas de términos, definiciones de campos personalizados, ciclo de vida de estados y color de acento — manteniendo la personalización del dominio fuera del código central; el estilo se controla mediante propiedades personalizadas de CSS (tokens de diseño) en `styles.css` para que el color de acento configurado se aplique globalmente.
 
-> **Nota de vigencia (2026-11-27)**: la descripción estructural anterior es historial de la plantilla base; la interfaz vigente se rige por FR-135–FR-147, por la reconciliación HU-12/HU-14 y por la matriz canónica de FR-124. No debe interpretarse que el menú incluye Reposiciones ni que el panel ofrece accesos rápidos.
+> **Estructura histórica, no vigente (2026-11-27)**: la descripción estructural anterior, incluidas las acciones rápidas y las pantallas base del menú, es historial de la plantilla base; la interfaz vigente se rige por FR-135–FR-147, por la reconciliación HU-12/HU-14 y por la matriz canónica de FR-124. No debe interpretarse que el menú incluye Reposiciones ni que el panel ofrece accesos rápidos.
 
 ## Ampliación: Diseño para HU-08
 
@@ -184,7 +183,7 @@ Los recursos se identifican con claves estables: `module:<nombre>`, `view:<nombr
 | Roles simulados sin autenticación real | Decisión confirmada en clarificaciones 2026-11-03 y reafirmada para HU-08; el usuario activo del ERP sigue siendo suficiente | Introducir login y backend, fuera del alcance de 002 | Fuera de alcance; documentado en `spec.md` y `research.md` |
 | Matriz persistida junto a una semilla estática del rol | La semilla preserva el comportamiento actual y permite reiniciar la configuración sin romper HU-01–HU-07 | Partir de una matriz vacía y denegar todo hasta configurarlo, con riesgo de bloquear a todos los roles | Resuelto en `research.md`; se valida con pruebas de semilla |
 | Enrutado mínimo por hash `#/<module>` | Necesario para que FR-115 sea verificable sin añadir un router externo | Confiar solo en el estado interno de `showModule()`, sin acceso directo comprobable | Pruebas de integración derivadas de este plan |
-| Rediseño visual corporativo pendiente | Debe preservarse como iniciativa separada para no alterar la lógica logística | Aplicar cambios globales de estilo dentro de 002, con riesgo de regresiones visuales y funcionales | Feature posterior `003-rediseno-visual-corporativo` |
+| Rediseño visual corporativo pendiente | Debe preservarse como iniciativa separada para no alterar la lógica logística | Aplicar cambios globales de estilo dentro de 002, con riesgo de regresiones visuales y funcionales | Sin artefacto propio; la carpeta 003 existente es `specs/003-seed-data` |
 
 ## Ampliación: Plan de Documentación y Verificación de HU-09 (2026-11-23)
 

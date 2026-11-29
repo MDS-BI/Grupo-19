@@ -181,7 +181,7 @@ erDiagram
 El MER original elaborado por nuestro grupo se conserva como referencia visual.
 
 
-![MER visual original](MER_logisica_visual.jpeg)
+![MER visual original](MER_logisica_VISUAL.jpeg)
 
 ## Ampliación HU-11: Seguimiento de envíos al comprador (2026-11-23)
 

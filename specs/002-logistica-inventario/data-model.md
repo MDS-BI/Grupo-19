@@ -419,7 +419,7 @@ Las estructuras Entity y Document conservarán los campos técnicos necesarios p
 El modelo de datos se complementa con los siguientes archivos:
 
 - [MER en código Mermaid](MER.md): contiene las entidades y relaciones del módulo en un formato que puede ser interpretado por OpenCode y SpecKit.
-- [MER visual original](MER_logisica_visual.jpeg): corresponde al diagrama elaborado por nuestro grupo y se incluye como referencia visual.
+- [MER visual original](MER_logisica_VISUAL.jpeg): corresponde al diagrama elaborado por nuestro grupo y se incluye como referencia visual.
 
 ## Ampliación HU-09: Órdenes de Adquisición y Venta (2026-11-23)
 

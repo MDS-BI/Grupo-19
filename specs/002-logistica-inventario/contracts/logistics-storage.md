@@ -16,13 +16,16 @@ Cada entidad se persiste bajo su propia clave de `localStorage`, como una lista 
 - `logistics:users`
 - `logistics:stock`
 - `logistics:inventory_transactions`
+- `logistics:orders`
+- `logistics:shipments`
 - `logistics:stock_transfers`
 - `logistics:replenishment_requests`
 - `logistics:roles`
 - `logistics:role_permissions`
 - `logistics:user_permission_overrides`
+- `logistics:demo_data_loaded_v1`
 
-`logistics:active_user_id` se conserva como clave independiente en `src/domain/permissions.js` y no se migra a este contrato. No hay clave de pestañas: los módulos se abren en pestañas nuevas del navegador y su estado no se persiste (US16, FR-157–FR-160).
+`logistics:active_user_id` se conserva como clave independiente en `src/domain/permissions.js` y no se migra a este contrato. `logistics:demo_data_loaded_v1` es la marca de carga del lote definida en `spec.md` y gestionada en `src/domain/demo-data.js`. No hay clave de pestañas: los módulos se abren en pestañas nuevas del navegador y su estado no se persiste (US16, FR-157–FR-160).
 
 ## Operaciones de Repositorio
 
