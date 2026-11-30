@@ -3,7 +3,7 @@
 **Entrada**: Documentos de diseño desde `/specs/002-logistica-inventario/`
 **Prerrequisitos**: `plan.md`, `spec.md`, `data-model.md`, `MER.md`, `contracts/`, `research.md`, `quickstart.md`
 **Pruebas**: Se incluyen tareas de prueba conforme al Principio II de la Constitución (Test-First & Verification).
-**Estado de marcado (2026-11-17; ampliado 2026-11-22; auditado y ampliado 2026-11-25)**: Los ítems `[x]` tienen evidencia de implementación en `src/`, `index.html`, `tests/` y/o documentación. La auditoría de 2026-11-25 conserva `[ ]` en T002, T004, T007, T008, T012, T013, T031, T036, T048, T065 y T067 por evidencia parcial o validación manual pendiente. T085–T094, T095–T106, T108–T135, T137 y T138–T144 están verificados con su evidencia correspondiente; T066 conserva su evidencia histórica; la verificación vigente de la suite es 35 archivos/323 pruebas OK (`npx vitest run`, 2026-11-28). T107 continúa diferida históricamente y es bloqueante del MVP canónico según Fase 20. T136 y T145 permanecen `[ ]`: el usuario confirmó manualmente pestañas, buscador/filtros y menú lateral, pero esa evidencia no cubre todos sus criterios; el detalle está en cada tarea. T146–T152 cubren HU-12/HU-14 sin renumerar ni sobrescribir tareas anteriores; T068 quedó reconciliado al ocultar la interfaz base sin borrar datos ni funciones. Verificación vigente: `npx vitest run` con 35 archivos/323 pruebas OK y build correcto registrado en ejecuciones anteriores.
+**Estado de marcado (2026-11-17; ampliado 2026-11-22; auditado y ampliado 2026-11-25)**: Los ítems `[x]` tienen evidencia de implementación en `src/`, `index.html`, `tests/` y/o documentación. La auditoría de 2026-11-25 conserva `[ ]` en T002, T004, T007, T008, T012, T013 y T067 por evidencia parcial o validación manual pendiente. T085–T094, T095–T106, T108–T135, T137 y T138–T144 están verificados con su evidencia correspondiente; T066 conserva su evidencia histórica; la verificación vigente de la suite es 35 archivos/347 pruebas OK (`npx vitest run`, 2026-11-29); los recuentos 323, 327 y 331 se conservan como evidencia histórica de ejecuciones anteriores. T107 continúa diferida históricamente y es bloqueante del MVP canónico según Fase 20. T136 y T145 permanecen `[ ]`: el usuario confirmó manualmente pestañas, buscador/filtros y menú lateral, pero esa evidencia no cubre todos sus criterios; el detalle está en cada tarea. T146–T152 cubren HU-12/HU-14 sin renumerar ni sobrescribir tareas anteriores; T068 quedó reconciliado al ocultar la interfaz base sin borrar datos ni funciones. Verificación vigente actualizada: `npx vitest run` con 35 archivos/347 pruebas OK y build correcto registrado en ejecución del 2026-11-29.
 
 ## Formato: `[ID] [P?] [Historia] Descripción`
 
@@ -140,7 +140,7 @@
 
 ### Pruebas para la Historia de Usuario 3
 
-- [ ] T031 [P] [US3] Añadir pruebas unitarias de efectos de entrada/salida/ajuste, rechazo por stock insuficiente, inmutabilidad y fecha/usuario automáticos en `tests/unit/movements.test.js` — parcial 2026-11-25: rollback y fecha están cubiertos en `tests/unit/movements.test.js:78-100`, pero la prueba no comprueba el `user_id` automático ni su derivación desde el usuario activo (`src/app.js:412-425`).
+- [X] T031 [P] [US3] Añadir en `tests/unit/movements.test.js` la aserción de que `registerMovement()` persiste el `user_id` derivado del usuario activo sin selector manual, conservando la cobertura existente de efectos, rechazo por stock insuficiente, inmutabilidad, fecha y rollback — completado 2026-11-29: `tests/unit/movements.test.js` verifica `resolveActiveUser()` y `result.movement.user_id`; `tests/integration/movements.test.js` comprueba el usuario activo sin selector en la interfaz.
 - [x] T032 [P] [US3] Añadir pruebas de integración para registrar movimientos, consultar el historial y confirmar la ausencia de acciones de edición/eliminación en `tests/integration/movements.test.js`
 
 ### Implementación de la Historia de Usuario 3
@@ -148,7 +148,7 @@
 - [x] T033 [P] [US3] Implementar el servicio de movimientos con actualización atómica de `STOCK` y los tipos `entrada`, `salida`, `ajuste_entrada` y `ajuste_salida` en `src/domain/movements.js` — completado: `registerMovement` usa `withStorageRollback` sobre stock e historial.
 - [x] T034 [P] [US3] Crear el formulario de movimiento con selectores de producto, bodega y cantidad, usando el usuario activo del ERP (`app.js:376`) en lugar de un selector manual en `src/components/movement-form.js`
 - [x] T035 [P] [US3] Crear el historial inmutable de movimientos con acción de ajuste en `src/components/movement-list.js`
-- [ ] T036 [US3] Conectar la pantalla de movimientos y la retroalimentación de éxito/error en `src/app.js` — parcial 2026-11-25: `src/app.js:398-432` y `src/components/movement-form.js` muestran errores, pero `index.html:747-780` solo define contenedores `error-movement-*`; falta el mensaje de éxito exigido por HU-03 en `spec.md:151`.
+- [X] T036 [US3] Mostrar el mensaje de éxito al registrar movimientos en `src/app.js` reutilizando `showInAppNotice()` de `src/components/shell.js` tras `result.success`, conservando los mensajes de error de `src/components/movement-form.js` y añadiendo la comprobación en `tests/integration/movements.test.js` — completado 2026-11-29: `src/app.js` publica «Movimiento registrado correctamente.» con severidad `success` y la prueba integrada verifica `#access-notice`.
 - [x] T037 [US3] Bloquear la edición/eliminación y canalizar las correcciones por `ajuste_entrada`/`ajuste_salida` en `src/domain/movements.js` y `src/components/movement-list.js`
 - [x] T038 [US3] Añadir los estilos de la pantalla de movimientos en `src/styles.css`
 
@@ -189,7 +189,7 @@
 ### Pruebas para la Historia de Usuario 2
 
 - [x] T047 [P] [US2] Añadir pruebas unitarias de agregación, cantidades por bodega, totales, filtros y comportamiento de solo lectura en `tests/unit/stock.test.js` — completado: filtros combinados y stock cero vs. sin registro cubiertos.
-- [ ] T048 [P] [US2] Añadir pruebas de integración para filtros, totales, estado vacío y distinción entre sin registro y cantidad cero en `tests/integration/stock.test.js` — parcial 2026-11-25: filtros, totales y vacío están en `tests/integration/stock.test.js:75-92`, pero la distinción “sin registro” vs `quantity_available = 0` solo está cubierta en `tests/unit/stock.test.js:80-87`.
+- [X] T048 [P] [US2] Añadir en `tests/integration/stock.test.js` el caso que distingue un producto/bodega sin registro de un registro con `quantity_available = 0`, conservando la cobertura existente de filtros, totales y estado vacío — completado 2026-11-29: la prueba crea una bodega sin existencias y una fila con stock cero, y verifica fila visible frente a estado vacío.
 
 ### Implementación de la Historia de Usuario 2
 
@@ -264,7 +264,7 @@
 
 - [x] T063 [P] Actualizar `README.md` con el módulo de logística, semillas, pantallas y claves de persistencia
 - [x] T064 [P] Añadir refinamientos de accesibilidad (etiquetas, orden de foco, `aria-current` y semántica de tablas) en `src/styles.css` y los componentes de `src/components/` — completado: tablas con `scope="col"` y navegación accesible preservada.
-- [ ] T065 [P] Verificar el rendimiento de listados y búsquedas con 500 registros en `src/domain/products.js`, `src/domain/warehouses.js`, `src/domain/movements.js`, `src/domain/transfers.js`, `src/domain/stock.js`, `src/domain/alerts.js` y `src/domain/replenishments.js` — parcial 2026-11-25: `tests/unit/performance.test.js:18-77` mide productos, bodegas, stock, alertas, búsquedas y transferencias, pero no siembra transferencias para `listTransfers()` y no ejerce `listMovements()` ni `listReplenishments()` con 500 registros.
+- [X] T065 [P] Verificar el rendimiento de listados y búsquedas con 500 registros en `src/domain/products.js`, `src/domain/warehouses.js`, `src/domain/movements.js`, `src/domain/transfers.js`, `src/domain/stock.js`, `src/domain/alerts.js` y `src/domain/replenishments.js` — completado 2026-11-29: `tests/unit/performance.test.js` siembra 500 productos/bodegas/stock y, en pruebas específicas, 500 movimientos, 500 transferencias y 500 reposiciones en `localStorage` aislado; 10 pruebas OK con umbrales de `spec.md`: SC-017/SC-024/SC-033 < 2 s, SC-019 y SC-035 < 30 s, SC-027 < 45 s; FR-032/SC-004 se cubren con comprobaciones de exactitud de listados y filtros. El umbral histórico de 200 ms queda reemplazado por los límites spec.
 - [x] T066 Ejecutar `npx vitest run` y `npm run build` en la raíz del repositorio para verificar que no hay regresiones, incluidos `tests/unit/permissions.test.js` y `tests/integration/permissions.test.js` de HU-08 — evidencia vigente 2026-11-28: 35 archivos/323 pruebas OK (`npx vitest run`); build OK registrado en ejecución anterior (`dist/index.html`, CSS y JS generados correctamente`).
 - [ ] T067 Validar manualmente los escenarios de aceptación de `HU-01`–`HU-15` usando `specs/002-logistica-inventario/spec.md` y el recorrido de `specs/002-logistica-inventario/quickstart.md`, con foco en US1–US8 y verificación explícita de los criterios manuales de HU-09–HU-15 ya cubiertos parcialmente por T136/T145, y registrar los resultados en `specs/002-logistica-inventario/tasks.md`
   - Evidencia histórica (2026-11-22): `npx vitest run` 30 archivos / 260 pruebas OK; `npm run build` OK. Cobertura automatizada de aceptación: HU-01 `tests/integration/products.test.js`, HU-02 `tests/integration/stock.test.js`, HU-03 `tests/integration/movements.test.js`, HU-04 `tests/integration/warehouses.test.js`, HU-05 `tests/integration/transfers.test.js`, HU-06 `tests/integration/alerts.test.js`, HU-07 `tests/integration/replenishments.test.js`, HU-08 `tests/integration/permissions.test.js` + `tests/unit/permissions.test.js`. Residual HU-07/HU-03/HU-05 con rollback atómico verificado por unit tests.
@@ -422,7 +422,7 @@ El MVP histórico del módulo era solo US1; con HU-08 el MVP recomendado incluye
 | Estado | IDs | Criterio usado |
 |---|---|---|
 | Completado | T001, T003, T005–T006, T009–T011, T014–T030, T032–T035, T037–T047, T049–T064, T066, T069–T106, T108–T135, T137, T138–T144, T146–T152 | Archivo o prueba presente en `src/`, `index.html`, `tests/` o documentación reconciliada. |
-| Parcial o pendiente de verificación | T002, T004, T007, T008, T012, T013, T031, T036, T048, T065, T067, T136, T145 | Implementación o documentación base presente con brecha descrita en la propia tarea; T136 y T145 tienen confirmación manual parcial del usuario, pero no cubren todos sus criterios; se mantienen `[ ]`. |
+| Parcial o pendiente de verificación | T002, T004, T007, T008, T012, T013, T067, T136, T145 | Implementación o documentación base presente con brecha descrita en la propia tarea; T136 y T145 tienen confirmación manual parcial del usuario, pero no cubren todos sus criterios; se mantienen `[ ]`. |
 | Diferida históricamente, bloqueante del MVP | T107 | Mejora UX opcional de HU-09 no ejecutada; Fase 20 exige su evidencia para cerrar `HU-01`–`HU-15`. |
 | Salto de numeración | T140 | No aparece en el historial conservado; la numeración pasa de T139 a T141 y no se renumera. |
 | Completadas HU-08 | T085–T094 | Generadas en 2026-11-22 y verificadas con dominio, matriz, panel, enrutado y pruebas. |
@@ -801,14 +801,14 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
 
 **Criterio de aceptación independiente**: una persona o agente que solo lea los tres artefactos puede determinar alcance, dataset, permisos, tareas bloqueantes y verificaciones de calidad obligatorias.
 
-**Paralelismo**: T165 ∥ T166 ∥ T168; T167 depende del cierre de T031, T036, T048, T065, T067, T107, T136 y T145.
+**Paralelismo**: T165 ∥ T166 ∥ T168; T167 depende del cierre de T067, T107, T136 y T145.
 
 ### Documentación y verificación
 
-- [X] T164 [P] Registrar en `spec.md`, `plan.md` y `tasks.md` que el MVP canónico comprende `HU-01`–`HU-15`, que las menciones históricas a `US1`/`US8` quedan subordinadas y que T031, T036, T048, T065, T067, T107, T136 y T145 son bloqueantes (C4, C5).
-- [ ] T165 [P] [US15] Verificar que `src/domain/demo-data.js` reproduce exactamente la tabla derivada de `quantity_available` y la tabla separada de `min_stock_level` publicadas en `spec.md`; verificar que el botón «Cargar datos de demostración» está en la barra superior, exige `action:base.manage`, publica el resultado en `#demo-data-status`, que `alreadyLoaded` deshabilita la carga y que un fallo de escritura restaura el estado previo sin activar la marca; actualizar `tests/unit/demo-data.test.js` con ambos conjuntos de valores y con la regla de que los movimientos/transferencias son la fuente autoritativa, además de una prueba de integración de la barra superior (C6, C7, C8, FR-154, FR-156, SC-076, SC-078).
+- [X] T164 [P] Registrar en `spec.md`, `plan.md` y `tasks.md` que el MVP canónico comprende `HU-01`–`HU-15`, que las menciones históricas a `US1`/`US8` quedan subordinadas y que T067, T107, T136 y T145 son bloqueantes; T031, T036 y T048 se cerraron en Fase 26 y T065 con pruebas de rendimiento (C4, C5).
+- [ ] T165 [P] [US15] Verificar que `src/domain/demo-data.js` reproduce exactamente el fixture adoptado de 003 publicado en FR-154/SC-076 (20/4/20/35/6/7/5) y la tabla de `min_stock_level` vigente; verificar que el botón «Cargar datos de demostración» está en la barra superior, exige `action:base.manage`, publica el resultado en `#demo-data-status`, que `alreadyLoaded` deshabilita la carga y que un fallo de escritura restaura el estado previo sin activar la marca; actualizar `tests/unit/demo-data.test.js` con esos valores y con la regla de que los movimientos/transferencias son la fuente autoritativa, además de una prueba de integración de la barra superior (C6, C7, C8, FR-154, FR-156, SC-076, SC-078).
 - [ ] T166 [P] [US8] Verificar que `src/domain/seed.js` y `src/domain/permissions.js` coinciden con la matriz semilla canónica de `spec.md:FR-124`, incluidos landing por rol, acciones permitidas/prohibidas y que las excepciones individuales no conceden acciones prohibidas; ampliar `tests/unit/permissions.test.js` y `tests/integration/permissions.test.js` (C11).
-- [ ] T167 Cerrar con evidencia automatizada o revisión manual registrada las tareas bloqueantes T031, T036, T048, T065, T067, T107, T136 y T145; verificar también el rollback de HU-15 ante fallo de escritura conforme a FR-153; actualizar `spec.md`, `plan.md`, `tasks.md` y `checklists/requirements.md` solo cuando la evidencia exista (C5, C9, criterio de terminado del MVP).
+- [ ] T167 Cerrar con evidencia automatizada o revisión manual registrada las tareas bloqueantes T067, T107, T136 y T145; verificar también el rollback de HU-15 ante fallo de escritura conforme a FR-153; actualizar `spec.md`, `plan.md`, `tasks.md` y `checklists/requirements.md` solo cuando la evidencia exista (C5, C9, criterio de terminado del MVP).
 - [ ] T168 [P] Configurar en `package.json` los scripts `lint`, `format:check` y `analyze`, y ejecutar `npm run lint` (ESLint sobre `src/`, `tests/` y JavaScript raíz con `--max-warnings=0`), `npm run format:check` (Prettier `--check` sobre código, configuración, HTML, CSS y Markdown de la feature), `npm run analyze` (ESLint estático con reglas estrictas de corrección/mantenibilidad), `npm test` y `npm run build`; registrar comandos, resultados y advertencias resueltas en `specs/002-logistica-inventario/plan.md` y en esta fase, exigiendo código 0 y cero advertencias sin resolver que afecten corrección o mantenibilidad antes de declarar conformidad constitucional (C13, criterio de calidad obligatorio).
 
 ### REGISTRO INCREMENTAL (Fase 20)
@@ -816,9 +816,9 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
 | Ámbito | Decisión consolidada | Archivos principales | Evidencia |
 |---|---|---|---|
 | Alcance | MVP canónico `HU-01`–`HU-15`; tareas pendientes bloqueantes | `spec.md`, `plan.md`, `tasks.md` | T164 |
-| Dataset | Movimientos/transferencias autoritativos; mínimos publicados por separado | `spec.md`, `src/domain/demo-data.js`, `tests/unit/demo-data.test.js` | T165 |
+| Dataset | Fixture 003 adoptado en `logistics-demo-v1`: 20/4/20/35/6/7/5; movimientos/transferencias autoritativos | `spec.md`, `src/domain/demo-data.js`, `tests/unit/demo-data.test.js` | T165 |
 | Permisos | Matriz semilla y reglas prohibidas documentadas en `spec.md` | `spec.md`, `src/domain/seed.js`, `src/domain/permissions.js` | T166 |
-| Terminado | Cierre evidenciado de T031/T036/T048/T065/T067/T107/T136/T145 | `spec.md`, `plan.md`, `tasks.md`, `checklists/requirements.md` | T167 |
+| Terminado | Cierre evidenciado de T067/T107/T136/T145 | `spec.md`, `plan.md`, `tasks.md`, `checklists/requirements.md` | T167 |
 | Calidad | `npm run lint`, `npm run format:check`, `npm run analyze`, `npm test` y `npm run build` | `package.json`, `plan.md`, `tasks.md` | T168 |
 
 **Punto de control**: la documentación ya permite reconstruir el MVP; la implementación solo podrá declararse terminada después de T165–T168 y del cierre evidenciado de las tareas bloqueantes.
@@ -861,7 +861,7 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
 - [X] T179 [P] Documentar HU-16 con FR-157–FR-160 y SC-079–SC-082 en `spec.md`, `plan.md`, `research.md`, `quickstart.md`, `data-model.md`, `contracts/logistics-storage.md` y `README.md`, sin renumerar FR-125–FR-128 de órdenes ni alterar el alcance canónico `HU-01`–`HU-15`.
 - [X] T180 Ejecutar `npx vitest run` y `npm run build` tras fusionar `002-logistica-inventario` y `003-seed-data` en `main`, registrando recuento de archivos/pruebas y estado del build antes de declarar terminada la integración.
   - Evidencia 2026-11-27: después de la fusión de `002` se ejecutó la suite focalizada (`6 passed` / `42 passed`) y la completa (`35 passed` / `309 passed`); tras la fusión de `003`, `npx vitest run` quedó en `35 passed` / `323 passed` y `npm run build` en `built in 861ms` (45 módulos).
-  - Cifra vigente de la suite en este archivo: 35 archivos/323 pruebas OK (`npx vitest run`, 2026-11-28); los recuentos fechados de Fase 21 se conservan como evidencia histórica de esas ejecuciones.
+  - Cifra vigente de la suite en este archivo: 35 archivos/347 pruebas OK (`npx vitest run`, 2026-11-29); los recuentos fechados de Fase 21 y los valores 323/327/331 se conservan como evidencia histórica de esas ejecuciones.
 
 **Checkpoint de HU-16**: la suite permanece en verde y las pestañas internas de Movimientos/Alertas siguen visibles; cualquier regresión detiene la integración y se reporta antes de continuar.
 
@@ -914,3 +914,24 @@ Los ajustes visuales de Fase 16 se conservan como trabajo intermedio: T138–T14
   - Evidencia 2026-11-28: los 31 archivos modificados corresponden a estilos/configuración, asignación y filtros por bodega, cobertura asociada y documentación de la feature; sin cambios fuera del alcance y sin commit/push.
 
 **Criterio de cierre**: T192–T195 completadas; suite completa y build correctos; diff limpio; el tema elegido y el aislamiento por bodega documentados y probados.
+
+## Fase 25: Reconciliación documental 002/003 — 2026-11-29
+
+**Alcance**: solo documentación; no se modifica código, no se crean ramas, commits ni push. Conserva T001–T197 y el hueco histórico T140.
+
+- [X] T198 [P] Adoptar en `spec.md` el fixture de 003 como contenido vigente de `logistics-demo-v1` (20/4/20/35/6/7/5), conservando las tablas anteriores como registro histórico y actualizando FR-154/SC-076.
+- [X] T199 [P] Documentar en `spec.md` y `plan.md` el modo híbrido controlado: estados de 003 solo como datos simulados; reglas operativas de 002 prevalecen salvo enmienda aprobada.
+- [X] T200 [P] Separar en `spec.md`, `plan.md`, `tasks.md` y `quickstart.md` el gate canónico pendiente (`lint`/`format:check`/`analyze`) de la verificación disponible (`npx vitest run`, `npm run build`, `git diff --check`).
+- [X] T201 [P] Unificar la cifra vigente de la suite a 35 archivos/338 pruebas y etiquetar 323/327/331 como evidencia histórica sin reordenar tareas ni renumerar requisitos.
+
+**Punto de control**: la documentación permite reconstruir el MVP con el dataset adoptado; la corrección de código para el modo híbrido controlado queda fuera de esta fase y requiere aprobación explícita.
+
+---
+
+## Fase 26: Cierre de evidencia y reconstrucción desde cero — 2026-11-29
+
+**Alcance**: ejecutar solo T031, T036, T048 y T202; no alterar FR/SC/HU, no modificar `003`, no renumerar T001–T201 ni marcar tareas sin evidencia.
+
+- [X] T202 [P] Actualizar `README.md` para reconstruir y demostrar el MVP desde cero: `npm install`, `npm run dev`, `npx vitest run`/`npm test`, `npm run build`; perfil administrador con `base.manage`, acción `#load-demo-data` en la barra superior, resultado en `#demo-data-status`, limpieza de claves `logistics:*` en perfil desechable, dataset `20/4/20/35/6/7/5`, idempotencia `alreadyLoaded` y `validateDemoSeed()`; reemplazar la cifra histórica `34 archivos/304 pruebas` por `35 archivos/342 pruebas` en ese momento (cifra vigente `35 archivos/347 pruebas` tras T065) sin presentar el gate canónico como cumplido — completado 2026-11-29: sección «Demo desde cero» en `README.md:18-35` y verificación disponible en `README.md:45-53`.
+
+**Dependencias**: T031 ∥ T048 ∥ T202; T036 requiere el mensaje de éxito y su prueba. Ejecutadas el 2026-11-29: pruebas dirigidas `npx vitest run tests/unit/movements.test.js tests/integration/movements.test.js tests/integration/stock.test.js` → 3 archivos/24 pruebas OK; `npx vitest run` → 35 archivos/347 pruebas OK; `npm run build` → correcto (46 módulos); `git diff --check` → sin errores, solo avisos CRLF en `checklists/requirements.md` y `tests/unit/performance.test.js`. T031, T036 y T048 quedan marcadas en sus secciones originales con esta evidencia. T065 se marcó tras `npx vitest run tests/unit/performance.test.js` → 1 archivo/10 pruebas OK con 500 registros por dominio y umbrales SC-017/SC-019/SC-024/SC-027/SC-033/SC-035.

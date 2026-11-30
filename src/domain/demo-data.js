@@ -2,12 +2,28 @@ import {
   loadProductCategories, loadProducts, saveProducts, loadWarehouses, saveWarehouses,
   loadUsers, loadStock, saveStock, loadMovements, saveMovements,
   loadTransfers, saveTransfers, loadOrders, saveOrders, loadShipments, saveShipments,
-  saveUsers, seedLogisticsCatalogs, validateRecord
+  saveUsers, seedLogisticsCatalogs, validateRecord,
+  withStorageRollback, LOGISTICS_KEYS
 } from '../storage.js';
 import { DEMO_SEED } from './demo-data.fixture.js';
 
 const DEMO_BATCH = 'logistics-demo-v1';
 const DEMO_FLAG_KEY = 'logistics:demo_data_loaded_v1';
+const ROLLBACK_KEYS = [
+  LOGISTICS_KEYS.productCategories,
+  LOGISTICS_KEYS.users,
+  LOGISTICS_KEYS.roles,
+  LOGISTICS_KEYS.rolePermissions,
+  LOGISTICS_KEYS.userPermissionOverrides,
+  LOGISTICS_KEYS.products,
+  LOGISTICS_KEYS.warehouses,
+  LOGISTICS_KEYS.stock,
+  LOGISTICS_KEYS.movements,
+  LOGISTICS_KEYS.transfers,
+  LOGISTICS_KEYS.orders,
+  LOGISTICS_KEYS.shipments,
+  DEMO_FLAG_KEY
+];
 
 const STOCK_SEPARATOR = '::';
 const ENTRY_TYPES = new Set(['entrada', 'ajuste_entrada']);
@@ -26,7 +42,7 @@ function readFlag(){
 }
 
 function writeFlag(){
-  try { localStorage.setItem(DEMO_FLAG_KEY, 'true'); } catch (error) { return false; }
+  localStorage.setItem(DEMO_FLAG_KEY, 'true');
 }
 
 function isoDaysAgo(daysAgo){
@@ -110,24 +126,16 @@ export function getDemoDataSummary(){
   };
 }
 
-export function loadDemoData(){
+function buildDemoData(){
   seedLogisticsCatalogs();
   const users = loadUsers();
   const categories = loadProductCategories();
 
   if(users.length === 0){
-    return { success: false, error: 'No hay usuarios de ejemplo disponibles para registrar los datos de demostración.' };
+    throw new Error('No hay usuarios de ejemplo disponibles para registrar los datos de demostración.');
   }
   if(categories.length === 0){
-    return { success: false, error: 'No hay categorías disponibles para crear los productos de demostración.' };
-  }
-  if(readFlag()){
-    return {
-      success: true,
-      alreadyLoaded: true,
-      summary: getDemoDataSummary(),
-      message: 'Los datos de demostración ya estaban cargados. No se modificó ningún registro.'
-    };
+    throw new Error('No hay categorías disponibles para crear los productos de demostración.');
   }
 
   const now = new Date().toISOString();
@@ -399,10 +407,7 @@ export function loadDemoData(){
 
   const issues = validateDemoSeed();
   if(issues.length > 0){
-    return {
-      success: false,
-      error: `Los datos de demostración no son coherentes: ${issues.join('; ')}`
-    };
+    throw new Error(`Los datos de demostración no son coherentes: ${issues.join('; ')}`);
   }
   if(addedSomething) writeFlag();
 
@@ -423,6 +428,27 @@ export function loadDemoData(){
       ? 'Datos de demostración cargados sin modificar los registros existentes.'
       : 'No se agregaron registros porque los identificadores de demostración ya existían.'
   };
+}
+
+export function loadDemoData(){
+  if(readFlag()){
+    return {
+      success: true,
+      alreadyLoaded: true,
+      summary: getDemoDataSummary(),
+      message: 'Los datos de demostración ya estaban cargados. No se modificó ningún registro.'
+    };
+  }
+
+  const outcome = withStorageRollback(ROLLBACK_KEYS, buildDemoData);
+
+  if(!outcome.ok){
+    return {
+      success: false,
+      error: outcome.error?.message || 'No fue posible cargar los datos de demostración.'
+    };
+  }
+  return outcome.value;
 }
 
 export function validateDemoSeed(){

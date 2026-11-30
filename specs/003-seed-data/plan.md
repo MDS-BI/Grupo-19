@@ -26,7 +26,9 @@ Ampliar el cargador de demostración existente para producir un conjunto de dato
 
 **Constraints**: Sin login real; verificación mediante usuario activo simulado y permisos en storage. No hay scripts `lint`, `format:check` ni `analyze`; `npm run build` es la comprobación estática disponible.
 
-**Scale/Scope**: ~20 productos, 4 bodegas, ~24 movimientos, 6 transferencias, 6 órdenes y 6 envíos; un lote reproducible.
+**Scale/Scope**: 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos; un lote reproducible.
+
+**Modo híbrido controlado (2026-11-29)**: los estados, aliases y transiciones de esta feature son valores del fixture; no reemplazan las reglas operativas de 002. La corrección de código necesaria para reflejar plenamente este modo queda fuera de la fase documental actual.
 
 ## Constitution Check
 
@@ -34,9 +36,9 @@ Ampliar el cargador de demostración existente para producir un conjunto de dato
 
 - I. Code Quality & Maintainability: PASA. El fixture separa datos de lógica; el loader conserva funciones pequeñas y naming existente.
 - II. Test-First & Verification: PASA. Se agregarán pruebas unitarias de fixture/validator y de integración de carga/resumen/filtros antes de cerrar la feature.
-- III. User Experience Consistency: PASA. Los nuevos estados usarán etiquetas y filtros existentes; el resumen se mostrará en el mismo bloque de demostración.
+- III. User Experience Consistency: PASA. Los nuevos estados usarán etiquetas y filtros existentes; el resumen se publica en `#demo-data-status` desde la acción de la barra superior definida por FR-156/SC-078 de 002.
 - IV. Performance & Reliability: PASA. La carga es manual, idempotente y usa escrituras agrupadas por clave; sin datos externos ni round-trips.
-- Quality Standards: DEVIACIÓN CONTROLADA. No existe tooling de lint/format en `package.json`; se sustituye por `git diff --check`, `npm run build` y suite completa. Documentado en Complexity Tracking.
+- Quality Standards: DEVIACIÓN CONTROLADA. No existe tooling de lint/format en `package.json`; el gate canónico de 002 sigue pendiente y `npx vitest run`, `npm run build` y `git diff --check` se documentan como verificación disponible, no como cumplimiento constitucional. La suite vigente es 35 archivos/338 pruebas OK. Documentado en Complexity Tracking.
 
 ## Project Structure
 
@@ -85,6 +87,8 @@ tests/
 ```
 
 **Structure Decision**: Se mantiene el proyecto único existente. El fixture es un módulo de datos puro; la lógica sigue en el dominio actual para reutilizar storage, rollback y convenciones de IDs.
+
+**Nota de dominio (2026-11-29)**: las descripciones de `orders.js`, `shipments.js` y `transfers.js` indican el origen de los valores semilla. No autorizan por sí solas cambios operativos: en el modo híbrido controlado las reglas de negocio de 002 prevalecen y cualquier ampliación requiere nuevos FR/SC/HU con numeración incremental.
 
 ## Complexity Tracking
 

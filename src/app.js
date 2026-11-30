@@ -5,7 +5,7 @@ import { createEntityItem } from './components/entity-list.js';
 import { clearDocumentForm, startDocumentEdit, collectDocumentPayload, showDocumentErrors } from './components/document-form.js';
 import { folioLabel } from './components/document-list.js';
 import { renderLogo, applyShellLabels, setActiveModule, applyNavigationPermissions, showInAppNotice } from './components/shell.js';
-import { renderDashboard } from './components/dashboard.js';
+import { renderDashboard, renderDemoStatus } from './components/dashboard.js';
 import { setupSearchBar, renderSearchResults } from './components/search-bar.js';
 import {
   ADMIN_RESOURCE,
@@ -17,7 +17,7 @@ import {
   roleLabel,
   setActiveUserId
 } from './domain/permissions.js';
-import { loadDemoData } from './domain/demo-data.js';
+import { isDemoDataLoaded, loadDemoData } from './domain/demo-data.js';
 
 import { createProduct, updateProduct, setProductStatus, searchProducts } from './domain/products.js';
 import { createWarehouse, updateWarehouse, setWarehouseStatus, listActiveWarehouses, searchWarehouses } from './domain/warehouses.js';
@@ -157,6 +157,32 @@ function browserTabUrl(module){
 
 function setAccessNotice(message = '', severity = 'info'){
   showInAppNotice(message, severity);
+}
+
+function setDemoStatus(message, severity){
+  const status = qs('demo-data-status');
+  if(!status) return;
+  status.textContent = message;
+  status.classList.toggle('is-success', severity === 'success');
+  status.classList.toggle('is-error', severity === 'error');
+}
+
+function demoResultMessage(result){
+  const summary = result.summary;
+  if(!summary) return result.message || result.error || '';
+  return `${result.message || ''} Productos: ${summary.products} · Bodegas: ${summary.warehouses} · Stock: ${summary.stock} · Movimientos: ${summary.movements} · Transferencias: ${summary.transfers} · Órdenes: ${summary.orders} · Envíos: ${summary.shipments}.`;
+}
+
+function syncDemoAction(){
+  const action = qs('demo-data-action');
+  const button = qs('load-demo-data');
+  const loaded = isDemoDataLoaded();
+  if(action) action.hidden = !currentCan('base.manage');
+  if(button){
+    button.disabled = loaded;
+    button.textContent = loaded ? 'Datos de demostración cargados' : 'Cargar datos de demostración';
+  }
+  renderDemoStatus();
 }
 
 function deny(message = 'No tienes permisos para realizar esta acción con el perfil activo (simulación).'){
@@ -641,6 +667,7 @@ function handleMovementSubmit(ev){
   const result = registerMovement({ ...payload, userId: activeUser.user_id });
   showMovementErrors(result.errors || {});
   if(!result.success) return;
+  showInAppNotice('Movimiento registrado correctamente.', 'success');
   clearMovementForm();
   const activeMovementTab = tabButtons('movements').find(btn => btn.getAttribute('aria-selected') === 'true')?.dataset.tab;
   qs('movement-type').value = activeMovementTab === 'exits' ? 'salida' : 'entrada';
@@ -1018,8 +1045,7 @@ function applyPermissionUiState(){
   const canShipmentCreate = currentCan('shipments.create');
   const canReplenishmentCreate = currentCan('replenishments.create');
 
-  const demoCard = qs('demo-data-card');
-  if(demoCard) demoCard.hidden = true;
+  syncDemoAction();
 
   // Base advanced forms
   setSectionDisabled('#view-entities .card[aria-labelledby="entity-form-heading"]', !canBase);
@@ -1182,28 +1208,18 @@ function wireEvents(){
   if(demoButton){
     demoButton.addEventListener('click', () => {
       if(!guardAction('base.manage', 'Solo el administrador puede cargar datos de demostración.')) return;
+      if(demoButton.disabled) return;
       const result = loadDemoData();
       if(!result.success){
-        const status = qs('demo-data-status');
-        if(status){
-          status.textContent = result.error || 'No fue posible cargar los datos de demostración.';
-          status.classList.add('is-error');
-        }
+        setDemoStatus(result.error || 'No fue posible cargar los datos de demostración.', 'error');
         return;
       }
       if(activeUser){
         activeUser = loadUsers().find(user => Number(user.user_id) === getActiveUserId()) || activeUser;
       }
       renderDashboard(getActiveRole(), getActiveUserId());
-      if(result.message){
-        const status = qs('demo-data-status');
-        const summary = result.summary;
-        if(status && summary){
-          status.textContent = `${result.message} Productos: ${summary.products} · Bodegas: ${summary.warehouses} · Stock: ${summary.stock} · Movimientos: ${summary.movements} · Transferencias: ${summary.transfers} · Órdenes: ${summary.orders} · Envíos: ${summary.shipments}.`;
-        } else if(status){
-          status.textContent = result.message;
-        }
-      }
+      syncDemoAction();
+      setDemoStatus(demoResultMessage(result), 'success');
     });
   }
 

@@ -11,6 +11,8 @@ description: "Task list for feature 003-seed-data"
 
 **Tests**: Se incluyen pruebas porque el usuario pidió verificación explícita de casos de borde y coherencia.
 
+> **Reconciliación 2026-11-29**: el fixture de 003 es el contenido vigente de `logistics-demo-v1` en 002 (20/4/20/35/6/7/5). Los estados y aliases de T003–T005 se mantienen como compatibilidad de datos semilla; las reglas operativas de 002 prevalecen salvo enmienda aprobada. No se renumeran T001–T035.
+
 **Organization**: Las tareas se agrupan por user story para permitir implementación y validación independientes.
 
 ## Format: `[ID] [P?] [Story] Description`
@@ -32,9 +34,9 @@ description: "Task list for feature 003-seed-data"
 
 **Purpose**: Esquemas y andamiaje que bloquean todas las historias.
 
-- [X] T003 Agregar `status` con valores `borrador`, `aprobada`, `en_proceso`, `completada`, `cancelada` a `LOGISTICS_SCHEMAS.orders` en `src/storage.js`, manteniendo los campos requeridos actuales
-- [X] T004 Ampliar `LOGISTICS_SCHEMAS.shipments.values.status` en `src/storage.js` con `preparando`, `despachado`, `en_transito`, `entregado`, `con_incidencia`, `en_bodega` y `en_reparto`
-- [X] T005 Ampliar `LOGISTICS_SCHEMAS.transfers.values.status` en `src/storage.js` con `pendiente`, `en_transito`, `recibida`, `confirmada` y `cancelada`
+- [X] T003 Agregar `status` con valores `borrador`, `aprobada`, `en_proceso`, `completada`, `cancelada` a `LOGISTICS_SCHEMAS.orders` en `src/storage.js` para el fixture semilla, manteniendo los campos requeridos actuales y sin ampliar la regla operativa de 002
+- [X] T004 Ampliar `LOGISTICS_SCHEMAS.shipments.values.status` en `src/storage.js` con `preparando`, `despachado`, `en_transito`, `entregado`, `con_incidencia`, `en_bodega` y `en_reparto` para el fixture semilla; `en_reparto` conserva su posición operativa de 002 posterior a `en_transito`
+- [X] T005 Ampliar `LOGISTICS_SCHEMAS.transfers.values.status` en `src/storage.js` con `pendiente`, `en_transito`, `recibida`, `confirmada` y `cancelada` para el fixture semilla; `confirmada` sigue siendo el estado operativo de 002
 - [X] T006 Refactorizar `src/domain/demo-data.js` para importar `DEMO_SEED` desde `src/domain/demo-data.fixture.js` y conservar `DEMO_BATCH`, `DEMO_FLAG_KEY`, `readFlag`, `writeFlag`, `idFor` e `isDemoDataLoaded`
 
 **Checkpoint**: La base está lista; las historias pueden implementarse en orden de prioridad.
@@ -220,3 +222,7 @@ Task: "T022 index.html filter options"
 - Cada tarea incluye ruta exacta.
 - Todas las tareas usaron el formato `- [ ] TXXX ...` y quedaron marcadas como `[X]` tras completarse.
 - No se realizará commit salvo petición explícita del usuario.
+
+## Reconciliación documental — 2026-11-29
+
+- [X] T036 (numeración local de 003; no confundir con T036 de 002) Registrar en `spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `quickstart.md` y `contracts/demo-seed.md` que el fixture de 003 es el contenido vigente de `logistics-demo-v1` (20/4/20/35/6/7/5), que los estados son datos simulados bajo modo híbrido controlado y que el gate de verificación disponible no sustituye el gate canónico pendiente de 002. Tarea documental; no modifica código ni renumera T001–T035.

@@ -19,7 +19,7 @@ El desarrollo se basará en el Modelo Entidad-Relación que diseñamos, donde se
 **Escala/Alcance (vigente)**: MVP canónico `HU-01`–`HU-15`; menú lateral con Productos, Bodegas, Stock, Movimientos, Transferencias y Alertas; panel principal solo con cuatro indicadores; reposiciones en Alertas y órdenes/envíos en Movimientos  
 **Control de Acceso (HU-08)**: Matriz de permisos por rol y excepciones por usuario persistidas en `localStorage`, con las reglas de negocio vigentes como límite superior (FR-124); además, cada `encargado_bodega` opera solo en `USERS.assigned_warehouse_id`, mientras administrador y supervisor conservan alcance global (FR-168–FR-175). Es una simulación de interfaz, no autenticación real.
 **Persistencia HU-08**: Claves `logistics:roles`, `logistics:role_permissions` y `logistics:user_permission_overrides`, junto a `logistics:active_user_id` existente  
-**Persistencia canónica**: La spec enumera las claves `logistics:*`, formatos y reglas de no mutación; el dataset `logistics-demo-v1` deriva `quantity_available` de movimientos y transferencias confirmadas y publica por separado `min_stock_level`  
+**Persistencia canónica**: La spec enumera las claves `logistics:*`, formatos y reglas de no mutación; el dataset `logistics-demo-v1` adopta el fixture de 003 (20/4/20/35/6/7/5), deriva `quantity_available` de movimientos y transferencias con efecto y publica por separado `min_stock_level`
 **Navegación (HU-08)**: `showModule()` sigue siendo el único punto de cambio de vista; el enrutado por hash `#/<module>` hace verificable el bloqueo de acceso directo (FR-115); las rutas heredadas redirigen a la pestaña o sección permitida  
 **Identidad**: Usuario activo simulado desde `USERS` y `logistics:active_user_id`; sin login, contraseñas ni backend; si la clave falta o es inválida, se usa el primer usuario del catálogo y se persiste ese `user_id`
 
@@ -40,6 +40,8 @@ El desarrollo se basará en el Modelo Entidad-Relación que diseñamos, donde se
 - Calidad (2026-11-27): Antes de cerrar el MVP deben configurarse y ejecutarse `npm run lint`, `npm run format:check`, `npm run analyze`, `npm test` y `npm run build`, con código 0 y cero advertencias sin resolver que afecten corrección o mantenibilidad; T168 registra la evidencia requerida por el principio de calidad de la constitución.
 
 **Resultado de la comprobación**: las decisiones funcionales respetan la constitución, pero la verificación de calidad queda pendiente hasta ejecutar T168; por eso no se declara conformidad final sin esa evidencia.
+
+**Estado vigente (2026-11-29)**: el gate canónico de `lint`/`format:check`/`analyze` sigue pendiente porque esos scripts no existen en `package.json`. La evidencia disponible es `npx vitest run` (35 archivos/347 pruebas OK), `npm run build` correcto y `git diff --check` limpio; se registra como verificación disponible, no como cumplimiento del gate.
 
 ## Estructura del Proyecto
 
@@ -395,17 +397,18 @@ Las decisiones funcionales aplicadas son las registradas en `spec.md`, sesión 2
 - Decisiones aplicadas: HU-15 es parte del MVP; envíos es pestaña de Movimientos con permisos y alias `#/shipments`; el cambio de cargo abre de inmediato la landing del nuevo rol; el dataset canónico es `logistics-demo-v1`; la confirmación de transferencias revalida stock en origen y se rechaza sin cambios si es insuficiente.
 - Requisitos nuevos: FR-154 y FR-155, ampliados en Fase 20 con FR-156; criterios nuevos: SC-076 y SC-077, ampliados con SC-078; escenarios nuevos: HU-05 escenario 6; casos límite nuevos: alias `#/shipments`, confirmación con stock insuficiente y fallo del cargador demo.
 - Trazabilidad: las decisiones deben quedar reflejadas en las filas de HU-05, HU-08, HU-11 y HU-15 de `spec.md`, y en T159–T163 de `tasks.md`.
-- Riesgos residuales: medición instrumentada de SC-011/SC-015/SC-017/SC-024/SC-027/SC-030/SC-033 (T067), validación visual de T136/T145, evidencia parcial de T031/T036/T048/T065 y diferimiento histórico de T107, ahora bloqueante del MVP canónico. La regla de rollback ante fallo de escritura en la migración de HU-15 quedó definida en la Fase 20.
+- Riesgos residuales: medición instrumentada de SC-011/SC-015/SC-017/SC-024/SC-027/SC-030/SC-033 (T067), validación visual de T136/T145, cierre de T031/T036/T048 en Fase 26, cierre de T065 con pruebas de 500 registros y diferimiento histórico de T107, ahora bloqueante del MVP canónico. La regla de rollback ante fallo de escritura en la migración de HU-15 quedó definida en la Fase 20.
 - Verificación: revalidación documental en `checklists/requirements.md` con cobertura FR-001–FR-156, SC-001–SC-078, US1–US15 y casos límite, ampliada en Fase 20 con FR-156/SC-078; sin ejecución de `npx vitest run` ni `npm run build` en esta fase.
 
 ## Fase 20: Consolidación reconstruible del MVP — 2026-11-27
 
 - Límites: solo documentación de `spec.md`, `plan.md`, `tasks.md` y checklist; no se modifica código, no se crean ramas ni commits y no se ejecutan pruebas nuevas en esta fase.
 - Alcance canónico: el MVP es `HU-01`–`HU-15`; las referencias históricas a `US1`, `US8`, CRUD genérico, `nav-shipments`, doce botones de menú o vista propia de envíos quedan subordinadas a los requisitos vigentes de `spec.md`.
-- Datos: `logistics-demo-v1` deriva `quantity_available` de movimientos y transferencias confirmadas y publica por separado la tabla de `min_stock_level`; la tabla de stock publicada en versiones anteriores quedó corregida en `spec.md`. El cargador es una acción utilitaria de la barra superior con FR-156/SC-078, no una tarjeta ni botón del panel principal.
+- Datos: `logistics-demo-v1` adopta el fixture de 003 (20/4/20/35/6/7/5), deriva `quantity_available` de movimientos y transferencias con efecto y publica por separado `min_stock_level`; las tablas publicadas en versiones anteriores quedan como registro histórico en `spec.md`. El cargador es una acción utilitaria de la barra superior con FR-156/SC-078, no una tarjeta ni botón del panel principal.
 - Permisos: `spec.md:FR-124` contiene la matriz semilla completa, landing por rol, acciones prohibidas y regla de que las excepciones individuales nunca conceden una acción prohibida; `plan.md` usa esa tabla como contrato y no redefine la matriz.
-- Terminado: `T031`, `T036`, `T048`, `T065`, `T067`, `T107`, `T136` y `T145` son bloqueantes; cada una requiere evidencia automatizada o revisión manual registrada antes de declarar terminado el MVP.
+- Terminado: `T067`, `T107`, `T136` y `T145` son bloqueantes; cada una requiere evidencia automatizada o revisión manual registrada antes de declarar terminado el MVP. `T031`, `T036` y `T048` se cerraron en Fase 26, y `T065` quedó cerrado con `tests/unit/performance.test.js` usando umbrales definidos en `spec.md`.
 - Calidad: T168 debe configurar y ejecutar `npm run lint`, `npm run format:check`, `npm run analyze`, `npm test` y `npm run build`, con resultado 0 y sin advertencias relevantes; sin esa evidencia no se afirma conformidad con la constitución.
+- Modo híbrido controlado (2026-11-29): los estados y transiciones de 003 se documentan como valores de datos simulados; las reglas operativas de 002 (FR-068–FR-069, FR-085–FR-086, FR-125 y FR-132) prevalecen salvo enmienda aprobada. La corrección de código necesaria para reflejar plenamente este modo queda fuera de esta fase documental.
 - Persistencia: `spec.md` es la fuente canónica de claves, formatos, estado inicial, usuario activo por defecto y reglas de no mutación; este plan no introduce claves adicionales.
 - Trazabilidad: T164–T168 en `tasks.md` cubren las cinco decisiones de esta ronda y las correcciones de consistencia posteriores al análisis, y actualizan el registro incremental sin renumerar T001–T163.
 
@@ -438,4 +441,12 @@ Las decisiones funcionales aplicadas son las registradas en `spec.md`, sesión 2
 - Falla cerrada: un encargado sin asignación válida no obtiene acceso global ni completa operaciones de bodega; administrador y supervisor conservan alcance global. Los permisos siguen siendo simulados en el cliente y `localStorage`, no controles de seguridad reales.
 - Tema: `src/module-config.js` y `src/styles.css` conservan la opción elegida: claro, barra lateral oscura, acento índigo y rojo de stock bajo exclusivo.
 - Verificación: `tests/integration/permissions.test.js`, `tests/integration/transfers.test.js`, `tests/integration/shipments.test.js`, `tests/unit/permissions.test.js`, `tests/unit/demo-data.test.js` y `tests/unit/module-config.test.js`; ejecutar suite completa y build antes de cerrar.
+
+## Fase 26: Cierre de evidencia y reconstrucción desde cero — 2026-11-29
+
+- Límites: corrigió solo T031, T036, T048 y T202; no añadió FR/SC/HU, no modificó `003`, no creó ramas ni commits y no renumeró tareas existentes.
+- T031 y T048: brechas de evidencia cerradas con aserciones en `tests/unit/movements.test.js` y `tests/integration/stock.test.js`; el comportamiento ya existía en `src/app.js`, `src/domain/movements.js`, `src/domain/stock.js` y `src/components/stock-list.js`.
+- T036: `src/app.js` reutiliza `showInAppNotice()` de `src/components/shell.js` para publicar «Movimiento registrado correctamente.»; `tests/integration/movements.test.js` verifica `#access-notice`. Sin cambios en reglas de negocio.
+- T202: `README.md` documenta instalación, arranque, verificación, perfil con `base.manage`, carga demo en la barra superior, limpieza de `logistics:*`, dataset `20/4/20/35/6/7/5`, idempotencia y `validateDemoSeed()`.
+- Verificación ejecutada: pruebas dirigidas (3 archivos/24 pruebas OK), `npx vitest run` (35 archivos/347 pruebas OK), `npm run build` (correcto, 46 módulos) y `git diff --check` (sin errores, solo aviso CRLF). El gate canónico `lint`/`format:check`/`analyze` sigue pendiente y no se declara cumplido.
 

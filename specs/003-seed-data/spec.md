@@ -8,6 +8,8 @@
 
 **Input**: User description: "Agregar al spec una sección de datos simulados (seed data) con productos, bodegas, movimientos, transferencias, órdenes y envíos coherentes, incluyendo casos de borde; luego planear, generar y cargar los datos."
 
+> **Reconciliación 2026-11-29 (decisión del grupo)**: el fixture de esta feature es el contenido vigente de `logistics-demo-v1` en `002-logistica-inventario`. El lote exacto es 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos. Los estados y transiciones descritos aquí son valores de datos simulados; las reglas operativas de 002 prevalecen salvo enmienda aprobada. Esta feature NO deroga `HU-01`–`HU-15`, `FR-001`–`FR-175` ni `SC-001`–`SC-096`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explorar un catálogo logístico completo (Priority: P1)
@@ -16,13 +18,13 @@ Un usuario del sistema carga la demostración y encuentra suficientes productos,
 
 **Why this priority**: Sin un volumen mínimo de datos realistas, las pantallas de inventario no permiten evaluar búsquedas, filtros, alertas ni operaciones habituales.
 
-**Independent Test**: Cargar la demostración en un entorno vacío y verificar que hay al menos 20 productos con SKU, categoría y precios distintos, al menos 3 bodegas con ubicaciones distintas, y movimientos de entrada, salida y ajuste distribuidos entre esas bodegas y productos.
+**Independent Test**: Cargar la demostración en un entorno vacío y verificar que hay 20 productos con SKU, categoría y precios distintos, 4 bodegas con ubicaciones distintas (3 activas y 1 inactiva), y 35 movimientos de `entrada`, `salida`, `ajuste_entrada` y `ajuste_salida` distribuidos entre esas bodegas y productos.
 
 **Acceptance Scenarios**:
 
-1. **Given** un entorno sin datos logísticos, **When** el usuario carga los datos simulados, **Then** el catálogo contiene al menos 20 productos con categorías, SKU y precios variados.
-2. **Given** el catálogo cargado, **When** el usuario abre la vista de bodegas, **Then** existen al menos 3 bodegas activas con ubicaciones diferentes.
-3. **Given** el catálogo cargado, **When** el usuario consulta movimientos, **Then** hay movimientos de entrada, salida y ajuste repartidos entre varias bodegas y productos.
+1. **Given** un entorno sin datos logísticos, **When** el usuario carga los datos simulados, **Then** el catálogo contiene 20 productos con categorías, SKU y precios variados.
+2. **Given** el catálogo cargado, **When** el usuario abre la vista de bodegas, **Then** existen 4 bodegas con ubicaciones diferentes: 3 activas y 1 inactiva.
+3. **Given** el catálogo cargado, **When** el usuario consulta movimientos, **Then** hay 35 movimientos de los cuatro tipos repartidos entre varias bodegas y productos.
 
 ---
 
@@ -109,10 +111,11 @@ Un usuario puede cargar la demostración más de una vez sin duplicar registros,
 | Tipo de dato | Cantidad mínima | Variedad requerida |
 |---|---:|---|
 | Productos | 20 | Categorías, SKU únicos, precios de venta y costo distintos |
-| Bodegas | 3 | Ubicaciones distintas y al menos una inactiva |
-| Movimientos | 20 | Entradas, salidas y ajustes en varias bodegas/productos |
-| Transferencias | 4 | Pendiente, en tránsito, recibida y cancelada |
-| Órdenes | 5 | Borrador, aprobada, en proceso, completada y cancelada |
+| Bodegas | 4 | Ubicaciones distintas; 3 activas y 1 inactiva |
+| Stock | 20 | Derivado de movimientos y transferencias con efecto |
+| Movimientos | 35 | `entrada`, `salida`, `ajuste_entrada` y `ajuste_salida` en varias bodegas/productos |
+| Transferencias | 6 | Pendiente, en tránsito, recibida, confirmada (alias) y cancelada |
+| Órdenes | 7 | Borrador, aprobada, en proceso, completada y cancelada |
 | Envíos | 5 | Preparando, despachado, en tránsito, entregado y con incidencia |
 
 ### Key Entities *(include if feature involves data)*
@@ -129,7 +132,7 @@ Un usuario puede cargar la demostración más de una vez sin duplicar registros,
 
 ### Measurable Outcomes
 
-- **SC-001**: La demostración carga al menos 20 productos, 3 bodegas, 20 movimientos, 4 transferencias, 5 órdenes y 5 envíos en una ejecución sobre un entorno vacío.
+- **SC-001**: La demostración carga exactamente 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos en una ejecución sobre un entorno vacío.
 - **SC-002**: El 100% de los envíos cargados cumple la regla de compatibilidad con el estado de su orden.
 - **SC-003**: El 100% de las transferencias canceladas no produce cambios de stock ni movimientos asociados.
 - **SC-004**: La demostración contiene al menos 1 producto con stock en cero y al menos 1 orden sin envío.
@@ -141,6 +144,6 @@ Un usuario puede cargar la demostración más de una vez sin duplicar registros,
 - La demostración se ejecuta de forma voluntaria desde una acción existente o mecanismo equivalente del producto, no automáticamente en cada arranque.
 - Los datos simulados se usan solo para demostración, pruebas y capacitación; no representan información real de producción.
 - Los estados de orden y envío siguen el orden lógico del negocio: borrador → aprobada → en proceso → completada, con cancelación como estado terminal alternativo.
-- Los estados de transferencia siguen el orden lógico: pendiente → en tránsito → recibida, con cancelación como estado terminal alternativo.
-- Los usuarios y categorías necesarios ya existen o pueden crearse como parte del mismo conjunto de demostración.
+- Los estados de transferencia siguen el orden lógico: pendiente → en tránsito → recibida, con cancelación como estado terminal alternativo. Estas secuencias describen el conjunto semilla; las reglas operativas de 002 (FR-068–FR-069, FR-085–FR-086, FR-125 y FR-132) prevalecen salvo enmienda aprobada.
+- Los usuarios y categorías necesarios se reutilizan de las semillas canónicas de 002 (4 usuarios y 5 categorías); esta feature no crea catálogos paralelos.
 - La coherencia se valida sobre el conjunto cargado y no depende de registros externos no incluidos en la demostración.

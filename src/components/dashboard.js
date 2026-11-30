@@ -137,7 +137,7 @@ function renderPendingReplenishments(requests){
     </div>`).join('');
 }
 
-function renderDemoStatus(){
+export function renderDemoStatus(){
   const status = document.getElementById('demo-data-status');
   const button = document.getElementById('load-demo-data');
   if(!status) return;

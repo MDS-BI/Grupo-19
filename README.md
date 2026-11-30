@@ -15,6 +15,25 @@ npm run dev
 
 Open http://localhost:5173 (or the URL Vite prints).
 
+## Demo desde cero
+
+Para validar el lote canónico `logistics-demo-v1`:
+
+1. Usa un perfil de navegador desechable. Si el navegador ya tiene datos `logistics:*`, elimina esas claves desde DevTools y recarga; para reconstruir el MVP sin borrar datos, conserva la persistencia actual y no restaures archivos desde commits antiguos.
+2. Selecciona `Millaray Antileo (Administrador)` en «Cambiar perfil». La carga exige `base.manage`, por lo que la acción no aparece con supervisor ni encargado.
+3. En la barra superior, pulsa «Cargar datos de demostración» (`#load-demo-data`). El resultado se publica en `#demo-data-status`.
+4. Verifica el resumen: 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos.
+5. Pulsa de nuevo: la carga devuelve `alreadyLoaded: true`, no escribe registros y muestra «Los datos de demostración ya estaban cargados. No se modificó ningún registro.».
+
+Desde la consola del navegador también puedes comprobar la coherencia del lote:
+
+```javascript
+import { validateDemoSeed } from '/src/domain/demo-data.js';
+console.log(validateDemoSeed());
+```
+
+El resultado esperado es `[]`. Los estados de órdenes, transferencias y envíos presentes en el lote son datos simulados; las reglas operativas vigentes siguen siendo las de `specs/002-logistica-inventario/`.
+
 ## Tests
 
 Run the full test suite (unit + integration) with:
@@ -23,11 +42,15 @@ Run the full test suite (unit + integration) with:
 npm test
 ```
 
-Or a one-off run without watch mode:
+One-off run without watch mode, build and whitespace check:
 
 ```bash
 npx vitest run
+npm run build
+git diff --check
 ```
+
+La verificación disponible más reciente registrada en la especificación es 35 archivos/347 pruebas OK y build correcto. El gate canónico (`npm run lint`, `npm run format:check`, `npm run analyze`) sigue pendiente porque esos scripts no están configurados; por eso esta verificación no se presenta como conformidad constitucional.
 
 ## Cómo ingresar al sistema
 
@@ -60,7 +83,7 @@ La interfaz vigente mantiene la Opción 2: tema claro, barra lateral oscura y ac
 
 **Nota T017 (2026-11-25)**: el formulario de Productos ya no pide "Usuario que registra". `created_by`, `updated_by` y el actor de los cambios de estado se toman del usuario activo de la cabecera; si no es válido, la operación se rechaza.
 
-**Nota HU-12/HU-14 (2026-11-25)**: las vistas heredadas de la plantilla y la búsqueda global se conservan internamente, sin accesos visibles. El menú lateral muestra solo seis secciones, el panel principal solo cuatro indicadores y las secciones integradas usan pestañas; T068 quedó reconciliado y T146–T152 verificados con 34 archivos/304 pruebas y build correcto.
+**Nota HU-12/HU-14 (2026-11-25)**: las vistas heredadas de la plantilla y la búsqueda global se conservan internamente, sin accesos visibles. El menú lateral muestra solo seis secciones, el panel principal solo cuatro indicadores y las secciones integradas usan pestañas; T068 quedó reconciliado y T146–T152 verificados con la suite vigente de 35 archivos/347 pruebas y build correcto; 34 archivos/304 pruebas queda como evidencia histórica.
 
 ### Domain layer
 

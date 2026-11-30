@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { saveProducts, saveWarehouses, saveUsers, loadMovements, loadStock } from '../../src/storage.js';
+import { saveProducts, saveWarehouses, saveUsers, loadMovements, loadStock, loadUsers } from '../../src/storage.js';
 import { registerMovement, listMovements } from '../../src/domain/movements.js';
 import * as movementsModule from '../../src/domain/movements.js';
+import { getActiveUserId, resolveActiveUser, setActiveUserId } from '../../src/domain/permissions.js';
 
 const store = new Map();
 globalThis.localStorage = {
@@ -82,6 +83,18 @@ describe('movements domain', () => {
     // No update/delete exports exist for movements — immutability by API design.
     expect(Object.keys(movementsModule)).not.toContain('updateMovement');
     expect(Object.keys(movementsModule)).not.toContain('deleteMovement');
+  });
+
+  it('persists the user id resolved from the active profile (T031)', () => {
+    setActiveUserId(USER.user_id);
+    const activeUser = resolveActiveUser(loadUsers());
+    const formPayload = payload();
+    delete formPayload.userId;
+    const result = registerMovement({ ...formPayload, userId: activeUser.user_id });
+    expect(getActiveUserId()).toBe(USER.user_id);
+    expect(result.success).toBe(true);
+    expect(result.movement.user_id).toBe(USER.user_id);
+    expect(loadMovements()[0].user_id).toBe(USER.user_id);
   });
 
   it('rolls back STOCK when writing the movement history fails (T081)', () => {

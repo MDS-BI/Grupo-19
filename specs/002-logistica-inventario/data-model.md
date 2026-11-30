@@ -492,7 +492,7 @@ Un usuario puede registrar movimientos que generen varias órdenes; cada orden c
 - `createOrderForMovement()` valida cada orden con `validateRecord('orders', order, { list: orders })` antes de persistirla.
 - La escritura de `STOCK`, `INVENTORY_TRANSACTIONS` y `PURCHASE_SALES_ORDERS` ocurre bajo rollback conjunto; si falla la orden, no se persisten el movimiento ni el stock y el error se muestra en el formulario de movimientos.
 - La orden no modifica `STOCK`: la cantidad se copia del movimiento y el inventario se actualiza una sola vez desde `registerMovement()`.
-- La orden no tiene importes ni estados y no se edita ni se elimina de forma independiente.
+- La orden no tiene importes ni estados y no se edita ni se elimina de forma independiente. Los valores `status` usados por el fixture de 003 se tratan solo como datos simulados; no amplían esta regla operativa salvo enmienda aprobada.
 - `LOGISTICS_SCHEMAS.movements` declara `order_id` como campo opcional para preservar movimientos legacy; no se genera orden retroactiva.
 - `listOrders()` ordena por `transaction_id` numérico descendente y sitúa al final los identificadores legacy no numéricos.
 
@@ -563,7 +563,7 @@ Un usuario puede registrar envíos y realizar varios cambios de estado; cada env
 | `en_reparto` | `entregado` | Último avance |
 | `entregado` | Ninguno | Estado terminal; no admite cambios |
 
-Se rechazan retrocesos, saltos de etapa, repeticiones del mismo estado y cualquier modificación posterior a `entregado`. Cada avance válido agrega un evento al historial.
+Se rechazan retrocesos, saltos de etapa, repeticiones del mismo estado y cualquier modificación posterior a `entregado`. Cada avance válido agrega un evento al historial. Los estados y aliases adicionales del fixture de 003 se documentan como datos semilla; esta tabla sigue siendo la regla operativa vigente salvo enmienda aprobada.
 
 ### Reglas de validación — HU-10 y HU-11
 

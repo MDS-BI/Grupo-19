@@ -26,7 +26,13 @@ npx vitest run
 npm run build
 ```
 
-Estos comandos corresponden a T066. La verificación más reciente con `npx vitest run` (2026-11-28) dio 35 archivos/331 pruebas OK; `npm run build` finalizó correctamente con 46 módulos. T067 sigue pendiente de la validación manual escenario por escenario de US1–US8.
+Estos comandos corresponden a T066. La verificación vigente con `npx vitest run` (2026-11-29) dio 35 archivos/347 pruebas OK; `npm run build` finalizó correctamente con 46 módulos. Los recuentos 323, 327 y 331 quedan como evidencia histórica. T067 sigue pendiente de la validación manual escenario por escenario del alcance canónico `HU-01`–`HU-15`.
+
+`git diff --check` también se usa como comprobación disponible de whitespace. El gate canónico de `npm run lint`, `npm run format:check` y `npm run analyze` sigue pendiente porque esos scripts no están configurados en `package.json`; por eso no se declara conformidad constitucional solo con la verificación disponible.
+
+### Dataset canónico vigente
+
+El cargador `logistics-demo-v1` produce el fixture adoptado de 003: 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos. Para validar el lote en un navegador con datos previos, usa un perfil o `localStorage` limpio; para reconstruir el MVP sin borrar datos, sigue las secciones de persistencia de este documento y no restaures archivos desde commits antiguos.
 
 ## Recorrido funcional
 

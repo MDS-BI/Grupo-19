@@ -21,6 +21,10 @@
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="11" y="3" width="6" height="6" rx="1"></rect><rect x="3" y="11" width="6" height="6" rx="1"></rect><rect x="11" y="11" width="6" height="6" rx="1"></rect></svg>
           <span class="nav-label" id="nav-dashboard-label">Panel</span>
         </button>
+        <div class="topbar-demo" id="demo-data-action" hidden>
+          <button type="button" id="load-demo-data" class="primary topbar-demo-button">Cargar datos de demostración</button>
+          <p id="demo-data-status" class="demo-status" role="status" aria-live="polite"></p>
+        </div>
         <div class="active-user-panel" aria-label="Usuario activo simulado">
           <span class="user-avatar-wrap" aria-hidden="true">
             <span class="user-avatar" id="active-user-avatar">--</span>
@@ -229,21 +233,7 @@
               </section>
             </div>
 
-            <aside class="dashboard-side">
-              <section class="card demo-card" id="demo-data-card" aria-labelledby="demo-data-heading">
-                <div class="card-head">
-                  <div>
-                    <h2 id="demo-data-heading">Datos de demostración</h2>
-                    <p class="card-subtitle">Contenido de prueba claramente identificado.</p>
-                  </div>
-                  <span class="pill">Opcional</span>
-                </div>
-                <p class="demo-copy">Carga productos, bodegas, existencias, movimientos y transferencias de ejemplo. No reemplaza ni borra datos existentes y evita duplicados si se ejecuta nuevamente.</p>
-                <button type="button" id="load-demo-data" class="primary">Cargar datos de demostración</button>
-                <p id="demo-data-status" class="demo-status muted" aria-live="polite"></p>
-              </section>
-
-            </aside>
+            <aside class="dashboard-side"></aside>
           </div>
         </section>
 

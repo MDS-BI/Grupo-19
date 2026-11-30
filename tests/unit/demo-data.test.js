@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   seedLogisticsCatalogs, loadProducts, loadWarehouses, loadStock, loadMovements,
-  loadTransfers, loadOrders, loadShipments, saveProducts, loadProductCategories,
+  loadTransfers, loadOrders, loadShipments, saveProducts, saveWarehouses, saveStock,
+  saveMovements, saveTransfers, saveOrders, saveShipments, loadProductCategories,
   loadUsers, LOGISTICS_KEYS
 } from '../../src/storage.js';
 import { loadDemoData, getDemoDataSummary, validateDemoSeed, isDemoDataLoaded } from '../../src/domain/demo-data.js';
@@ -15,6 +16,13 @@ globalThis.localStorage = {
   removeItem: (k) => store.delete(k),
   clear: () => store.clear()
 };
+
+const DEMO_FLAG_KEY = 'logistics:demo_data_loaded_v1';
+const STORAGE_KEYS = [...Object.values(LOGISTICS_KEYS), DEMO_FLAG_KEY];
+
+function snapshotStorage(){
+  return Object.fromEntries(STORAGE_KEYS.map(key => [key, localStorage.getItem(key)]));
+}
 
 beforeEach(() => {
   store.clear();
@@ -205,5 +213,80 @@ describe('demo data loader', () => {
     expect(own.demo_batch).toBeUndefined();
     expect(loadProducts().length).toBe(DEMO_SEED.products.length + 1);
     expect(validateDemoSeed()).toEqual([]);
+  });
+
+  it('does not write any storage key when the batch is already loaded', () => {
+    expect(loadDemoData().success).toBe(true);
+    const before = snapshotStorage();
+    const writes = [];
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = (key, value) => {
+      writes.push(key);
+      originalSetItem(key, value);
+    };
+    try{
+      const result = loadDemoData();
+      expect(result.success).toBe(true);
+      expect(result.alreadyLoaded).toBe(true);
+      expect(writes).toEqual([]);
+    } finally {
+      localStorage.setItem = originalSetItem;
+    }
+    expect(snapshotStorage()).toEqual(before);
+  });
+
+  it('restores every collection and the flag when a write fails', () => {
+    saveProducts([{ product_id: 1, sku: 'OWN-1', product_name: 'Producto propio', status: 'activo' }]);
+    saveWarehouses([{ warehouse_id: 1, name: 'Bodega propia', location: 'Santiago', status: 'activo' }]);
+    saveStock([{ stock_id: 1, product_id: 1, warehouse_id: 1, quantity_available: 7 }]);
+    saveMovements([{
+      transaction_id: 1, product_id: 1, warehouse_id: 1, transaction_type: 'entrada',
+      quantity: 7, user_id: 1, transaction_date: '2026-01-01'
+    }]);
+    saveTransfers([{
+      transfer_id: 1, product_id: 1, source_warehouse_id: 1, target_warehouse_id: 1,
+      quantity: 1, status: 'pendiente', transfer_date: '2026-01-01', created_by: 1
+    }]);
+    saveOrders([{
+      order_id: 'OC-0001', order_type: 'adquisicion', transaction_id: 1, product_id: 1,
+      warehouse_id: 1, quantity: 7, user_id: 1, order_date: '2026-01-01', status: 'borrador'
+    }]);
+    saveShipments([{
+      shipment_id: 1, order_id: 'OC-0001', carrier: 'Transportista propio', tracking_code: 'OWN-1',
+      status: 'preparando', created_by: 1, created_at: '2026-01-01', history: []
+    }]);
+    const before = snapshotStorage();
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = (key, value) => {
+      if(key === LOGISTICS_KEYS.shipments) throw new Error('Escritura simulada fallida');
+      originalSetItem(key, value);
+    };
+    try{
+      const result = loadDemoData();
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Escritura simulada fallida');
+    } finally {
+      localStorage.setItem = originalSetItem;
+    }
+    expect(snapshotStorage()).toEqual(before);
+    expect(localStorage.getItem(DEMO_FLAG_KEY)).toBeNull();
+    expect(loadProducts()).toEqual([{ product_id: 1, sku: 'OWN-1', product_name: 'Producto propio', status: 'activo' }]);
+    expect(loadShipments()).toHaveLength(1);
+  });
+
+  it('rolls back all writes when final validation fails', () => {
+    localStorage.setItem(LOGISTICS_KEYS.stock, JSON.stringify([{
+      stock_id: 999, product_id: 9999, warehouse_id: 9999, quantity_available: 5,
+      min_stock_level: 0, update_date: '2026-01-01',
+      demo_batch: 'logistics-demo-v1', demo_key: 'stock::corrupt'
+    }]));
+    const before = snapshotStorage();
+
+    const result = loadDemoData();
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('no son coherentes');
+    expect(snapshotStorage()).toEqual(before);
+    expect(localStorage.getItem(DEMO_FLAG_KEY)).toBeNull();
   });
 });

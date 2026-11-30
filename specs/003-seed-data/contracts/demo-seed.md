@@ -3,6 +3,8 @@
 **Feature**: `003-seed-data`  
 **Status**: Internal module contract
 
+> **Reconciliación 2026-11-29**: el fixture es el contenido vigente de `logistics-demo-v1` en 002: 20 productos, 4 bodegas (3 activas y 1 inactiva), 20 registros de stock, 35 movimientos, 6 transferencias, 7 órdenes y 5 envíos. Los estados son datos simulados; las reglas operativas de 002 prevalecen salvo enmienda aprobada.
+
 ## Fixture module
 
 **Path**: `src/domain/demo-data.fixture.js`
@@ -31,8 +33,8 @@ Rules:
 
 - The fixture has no imports, side effects, dates or generated IDs.
 - Every `demo_key` is stable and unique within its collection.
-- `orderSpecs` has >= 5 entries and includes all canonical order states; `movementKey` identifies the sale movement used to build the order.
-- `shipmentSpecs` references an `orderSpec` by `orderKey` and includes all canonical shipment states.
+- `orderSpecs` has 7 entries and includes all canonical order states; `movementKey` identifies the sale movement used to build the order.
+- `shipmentSpecs` has 5 entries, references an `orderSpec` by `orderKey` and includes all canonical shipment states.
 
 ## Loader module
 

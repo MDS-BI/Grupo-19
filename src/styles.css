@@ -129,6 +129,10 @@ h3 { font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em; }
 }
 
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-demo { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+.topbar-demo[hidden] { display: none; }
+.topbar .topbar-demo-button { flex: none; padding: 8px 12px; font-size: 0.78rem; white-space: nowrap; }
+.topbar .demo-status { margin: 0; max-width: 32ch; font-size: 0.72rem; line-height: 1.25; color: var(--muted); }
 .brand-copy { display: flex; flex-direction: column; min-width: 0; }
 .brand-name { font-weight: 750; font-size: 1.02rem; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }
 .brand-tagline { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.01em; white-space: nowrap; }

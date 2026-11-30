@@ -3,6 +3,8 @@
 **Feature**: `003-seed-data`  
 **Date**: 2026-11-27
 
+> **Nota de vigencia (2026-11-29)**: las decisiones de estado se conservan como historial de investigación. Bajo el modo híbrido controlado aprobado, esos valores son datos semilla; las reglas operativas de 002 prevalecen salvo enmienda aprobada.
+
 ## R1. Storage y carga demo actual
 
 - **Decision**: Reutilizar `src/storage.js`, `DEMO_BATCH`, `DEMO_FLAG_KEY`, `demo_key` y `idFor` del loader actual.

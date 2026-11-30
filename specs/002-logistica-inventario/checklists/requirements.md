@@ -4,6 +4,8 @@
 **Creada**: 2026-11-03
 **Funcionalidad**: [Enlace a spec.md](../spec.md)
 
+> **Nota de vigencia (2026-11-29)**: las secciones fechadas se conservan como historial incremental. El estado vigente se rige por `spec.md` + `plan.md` + `tasks.md`; las cifras 323/327/331/338/342 son históricas y la suite vigente es 35 archivos/347 pruebas. El dataset `logistics-demo-v1` adoptó el fixture de 003 y el gate de calidad canónico sigue pendiente.
+
 ## Calidad del Contenido
 
 - [x] Sin detalles de implementación (lenguajes, frameworks, APIs)
@@ -184,7 +186,7 @@
 
 ### Notas
 
-- Se conservaron intactas las validaciones históricas y el estado pendiente de T031, T036, T048, T065, T067, T107, T136 y T145.
+- Se conservaron intactas las validaciones históricas; el estado pendiente histórico de T031, T036 y T048 se cerró en Fase 26, el de T065 se cerró con pruebas de rendimiento y permanece el de T067, T107, T136 y T145.
 - No se crearon carpetas ni ramas nuevas, conforme a la instrucción explícita del usuario.
 
 ---
@@ -213,7 +215,7 @@
 
 - SC-011, SC-015, SC-017, SC-024, SC-027, SC-030 y SC-033 siguen sin método de medición instrumentado; permanecen vinculados a T067.
 - T136 y T145 conservan validación manual parcial con revisión visual pendiente.
-- T031, T036, T048 y T065 siguen con evidencia parcial; T107 continúa diferida históricamente y es bloqueante del MVP canónico según Fase 20.
+- T031, T036 y T048 se cerraron en Fase 26; T065 se cerró con `tests/unit/performance.test.js`; T107 continúa diferida históricamente y es bloqueante del MVP canónico según Fase 20.
 - El comportamiento ante fallo de escritura durante la migración de HU-15 quedó definido en Fase 20 y su verificación depende de T167; la instrumentación de umbrales temporales sigue pendiente en T067.
 
 ### Notas
@@ -235,17 +237,17 @@
 
 - [x] UI17-001 HU-01 a HU-16, sus escenarios y su numeración permanecen intactos; se añade HU-17 con prioridad P3.
 - [x] UI17-002 La sesión `Session 2026-11-28 — HU-17` registra la única aclaración solicitada, incluido el alcance de las referencias a estilos y ventanas de aviso.
-- [x] UI17-003 Los once escenarios de aceptación cubren flechas, Inicio/Fin, orden de tabulación, contraste en tema oscuro, avisos en interfaz, estilos sin conflicto, estado vacío de permisos, etiquetas y CSS huérfanos, pestañas no autorizadas e integridad de datos.
+- [x] UI17-003 Los trece escenarios de aceptación cubren flechas, Inicio/Fin, orden de tabulación, contraste (referencia histórica de tema oscuro; vigente: tema claro), avisos en interfaz, estilos sin conflicto, estado vacío de permisos, etiquetas y CSS huérfanos, pestañas no autorizadas e integridad de datos.
 - [x] UI17-004 Los casos límite nuevos cubren secciones sin pestañas, extremos del recorrido, pestañas ocultas, texto con `--navy`, errores antes mostrados con `alert()`, redefiniciones de estilo, panel sin datos, CSS huérfano, etiquetas pendientes y datos guardados.
 - [x] UI17-005 FR-161–FR-167 y SC-083–SC-089 continúan la numeración existente (FR-160 y SC-082) sin huecos ni duplicados.
-- [x] UI17-006 La fila de HU-17 en `## Trazabilidad de Implementación` declara dominio, pruebas y estado pendiente de implementación.
+- [x] UI17-006 La fila de HU-17 en `## Trazabilidad de Implementación` declara dominio, pruebas y estado implementado con quality gate documental pendiente.
 - [x] UI17-007 Los criterios de éxito son medibles, verificables y describen resultados observables; los identificadores de estilo citados se tratan como ejemplos de síntomas, no como prescripciones técnicas.
 - [x] UI17-008 Las suposiciones registran el ciclado de pestañas, la interpretación de las referencias técnicas y la conservación de módulos, formularios y datos base ocultos.
 - [x] UI17-009 No quedan marcadores `[NEEDS CLARIFICATION]` y el alcance excluye explícitamente cambios en datos, permisos y reglas de negocio.
 
 ### Notas
 
-- Se conservaron íntegramente las validaciones históricas, incluidos los elementos pendientes CHK017, T031, T036, T048, T065, T067, T107, T136 y T145.
+- Se conservaron íntegramente las validaciones históricas; tras Fase 26 y el cierre de T065 los elementos pendientes son CHK017, T067, T107, T136 y T145, y T031/T036/T048/T065 quedaron evidenciados.
 - No se crearon carpetas ni ramas nuevas y no se ejecutaron pruebas ni implementación; HU-17 queda lista para `/speckit.clarify` o `/speckit.plan`.
 
 ## Validación de alcance por bodega y tema vigente — 2026-11-28
@@ -259,3 +261,15 @@
 - [x] UI17-010 FR-162 y SC-096 fijan Opción 2: tema claro, barra lateral oscura, índigo `#4F46E5`/`#4338CA`, paneles blancos, perfil índigo suave y rojo `#DC2626` reservado a alertas de stock bajo.
 - [x] UI17-011 La referencia a tema oscuro en UI17-003 conserva el contexto histórico de la solicitud original; los criterios visuales vigentes son los de FR-162 y SC-084.
 - [x] DOC-001 `plan.md`, `data-model.md`, `quickstart.md`, `README.md` y `tasks.md` reflejan el alcance vigente sin renumerar historias o requisitos anteriores.
+
+---
+
+## Revalidación 002/003 — 2026-11-29
+
+**Propósito**: dejar reconstruible el MVP tras la decisión del grupo sobre dataset, estados y verificación, sin alterar reglas operativas ni borrar validaciones anteriores.
+
+- [x] REC-001 El dataset canónico `logistics-demo-v1` adopta el fixture de 003: 20/4/20/35/6/7/5; FR-154 y SC-076 quedan actualizados.
+- [x] REC-002 Los estados y transiciones de 003 se declaran datos simulados; prevalecen FR-068–FR-069, FR-085–FR-086, FR-125 y FR-132 salvo enmienda aprobada.
+- [x] REC-003 El gate canónico (`lint`, `format:check`, `analyze`) se mantiene pendiente; `npx vitest run`, `npm run build` y `git diff --check` se documentan como verificación disponible.
+- [x] REC-004 La cifra vigente es 35 archivos/347 pruebas; 323/327/331/338/342 se conservan como historial.
+- [x] REC-005 No se renumeraron FR/SC/US/T, no se eliminó trabajo de 003 y no se crearon ramas, commits ni push.

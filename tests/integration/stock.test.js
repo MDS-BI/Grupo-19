@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { loadStock } from '../../src/storage.js';
+import { loadStock, loadWarehouses, nextStockId, nextWarehouseId, saveStock, saveWarehouses } from '../../src/storage.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 
@@ -79,6 +79,23 @@ describe('User Story 2 - check stock levels', () => {
 
   it('filters by warehouse and shows an empty state with no matches (FR-049, FR-050)', () => {
     qs('stock-filter-warehouse').value = '3';
+    qs('stock-filter-warehouse').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    expect(qs('stock-list-empty').hidden).toBe(false);
+  });
+
+  it('distinguishes a zero stock record from a missing product+warehouse combination (T048)', () => {
+    const warehouses = loadWarehouses();
+    warehouses.push({ warehouse_id: nextWarehouseId(), name: 'Bodega D', location: 'Sin existencias', status: 'activo' });
+    saveWarehouses(warehouses);
+    const stock = loadStock();
+    stock.push({ stock_id: nextStockId(), product_id: 1, warehouse_id: 3, quantity_available: 0, min_stock_level: 0, update_date: '2026-11-29' });
+    saveStock(stock);
+    qs('nav-stock').click();
+    qs('stock-filter-product').value = '1';
+    qs('stock-filter-product').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    expect(qs('stock-list-body').textContent).toContain('Bodega C');
+    expect(qs('stock-list-body').textContent).toContain('0');
+    qs('stock-filter-warehouse').value = String(warehouses[warehouses.length - 1].warehouse_id);
     qs('stock-filter-warehouse').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     expect(qs('stock-list-empty').hidden).toBe(false);
   });
