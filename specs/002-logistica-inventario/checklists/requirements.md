@@ -68,7 +68,7 @@
 - [x] CHK014 Los escenarios de aceptación de HU-07 incluyen prefill desde alerta, permisos por rol, recepción única e inmutabilidad.
 - [x] CHK015 Los criterios de atomicidad de reposición están definidos en SC-037/SC-038 y vinculados a T083.
 - [x] CHK016 Los roles simulados y la ausencia de autenticación están documentados como decisión explícita.
-- [ ] CHK017 Los criterios de éxito con umbrales temporales (SC-011, SC-015, SC-017, SC-024, SC-027, SC-030, SC-033) tienen método de medición registrado. Pendiente: definir instrumentación o evidencia manual en T067.
+- [x] CHK017 Los criterios de éxito con umbrales temporales (SC-011, SC-015, SC-017, SC-024, SC-027, SC-030, SC-033) tienen método de medición registrado. Método documentado en T067: medición automatizada con `performance.now()` sobre datos sembrados en `tests/unit/performance.test.js`, con umbrales de `spec.md` y evidencia registrada en `tasks.md`.
 - [x] CHK018 Existe evidencia de ejecución de `npx vitest run` y `npm run build`: T066 registra 34 archivos/302 pruebas OK y build correcto; T152 registra 34 archivos/304 pruebas OK y build correcto tras HU-12/HU-14 (2026-11-25).
 - [x] CHK019 El rediseño visual corporativo queda fuera de 002 y se propone como feature posterior separada.
 
