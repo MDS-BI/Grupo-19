@@ -39,26 +39,29 @@ afterEach(() => {
   dom?.window.close();
 });
 
-describe('pestañas del navegador para los módulos de la barra lateral', () => {
+describe('navegación de módulos en la misma pestaña', () => {
   it('no muestra una barra de pestañas de espacio de trabajo dentro de la página', async () => {
     await bootApp();
     expect(document.getElementById('workspace-tabs')).toBeNull();
   });
 
-  it('abre cada módulo de la izquierda en una pestaña nueva con su hash', async () => {
+  it('cambia entre módulos desde el menú y la barra superior sin abrir ventanas', async () => {
     const w = await bootApp();
     expect(qs('view-dashboard').hidden).toBe(false);
 
     qs('nav-products').click();
+    expect(qs('view-products').hidden).toBe(false);
+    expect(w.location.hash).toBe('#/products');
+
     qs('nav-alerts').click();
+    expect(qs('view-alerts').hidden).toBe(false);
+    expect(w.location.hash).toBe('#/alerts');
+
     qs('nav-admin').click();
 
-    expect(w.open).toHaveBeenCalledTimes(3);
-    expect(w.open.mock.calls[0]).toEqual([w.location.origin + '/#/products', '_blank']);
-    expect(w.open.mock.calls[1]).toEqual([w.location.origin + '/#/alerts', '_blank']);
-    expect(w.open.mock.calls[2]).toEqual([w.location.origin + '/#/admin', '_blank']);
-    expect(qs('view-dashboard').hidden).toBe(false);
-    expect(qs('view-products').hidden).toBe(true);
+    expect(w.open).not.toHaveBeenCalled();
+    expect(qs('view-admin-permissions').hidden).toBe(false);
+    expect(w.location.hash).toBe('#/admin');
   });
 
   it('mantiene los flujos internos en la misma pestaña', async () => {
@@ -100,13 +103,12 @@ describe('pestañas del navegador para los módulos de la barra lateral', () => 
     expect(qs('access-notice').hidden).toBe(false);
   });
 
-  it('navega en la misma pestaña si el navegador bloquea window.open', async () => {
+  it('navega en la misma pestaña aunque window.open esté disponible', async () => {
     const w = await bootApp();
-    w.open.mockReturnValue(null);
 
     qs('nav-warehouses').click();
 
-    expect(w.open).toHaveBeenCalledTimes(1);
+    expect(w.open).not.toHaveBeenCalled();
     expect(qs('view-warehouses').hidden).toBe(false);
     expect(w.location.hash).toBe('#/warehouses');
   });

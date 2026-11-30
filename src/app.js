@@ -149,12 +149,6 @@ function moduleFromHash(hash){
   const raw = String(hash || '').replace(/^#\/?/, '').split(/[?/]/)[0];
   return ROUTABLE_MODULES.includes(raw) ? raw : null;
 }
-function browserTabUrl(module){
-  const url = new URL(window.location.href);
-  url.hash = `#/${module}`;
-  return url.href;
-}
-
 function setAccessNotice(message = '', severity = 'info'){
   showInAppNotice(message, severity);
 }
@@ -231,27 +225,6 @@ function navigateToModule(name, opts = {}){
   showModule(name, { ...opts, tab });
   syncHash(name, tab);
   return name;
-}
-
-function openModuleInBrowserTab(module){
-  if(!ROUTABLE_MODULES.includes(module)) return;
-  if(!isModuleAllowed(module)){
-    setAccessNotice('Acceso no disponible para el perfil activo. Sección restringida (simulación, sin seguridad real).', 'warning');
-    return;
-  }
-  if(HIDDEN_LEGACY_MODULES.includes(module)){
-    navigateToModule(module);
-    return;
-  }
-  let opened = null;
-  try{ opened = window.open(browserTabUrl(module), '_blank'); }catch(e){ opened = null; }
-  if(!opened){
-    navigateToModule(module);
-    return;
-  }
-  if(opened.opener){
-    try{ opened.opener = null; }catch(e){}
-  }
 }
 
 function tabButtons(parent){
@@ -979,11 +952,12 @@ function applyLabels(config){
   document.title = config.moduleName;
   const brandParts = config.moduleName.split('|');
   qs('brand-name').textContent = brandParts[0].trim();
-  qs('brand-tagline').textContent = brandParts.length > 1 ? brandParts.slice(1).join('|').trim() : 'Grupo 19';
+  const brandOwner = brandParts.length > 1 ? brandParts.slice(1).join('|').trim() : 'Grupo 19';
+  qs('brand-tagline').textContent = `CENTRO LOGÍSTICO · ${brandOwner}`;
   applyShellLabels();
 
-  qs('dashboard-heading').textContent = config.moduleName;
-  qs('dashboard-subtitle').textContent = `Gestiona inventario, bodegas y operaciones logísticas.`;
+  qs('dashboard-heading').textContent = brandParts[0].trim();
+  qs('dashboard-subtitle').textContent = 'Una vista clara de productos, existencias y actividad en tus bodegas.';
 
   qs('entities-view-heading').textContent = entities;
   qs('documents-view-heading').textContent = documents;
@@ -1174,10 +1148,10 @@ function wireEvents(){
   if(wired) return;
   wired = true;
   document.querySelectorAll('.nav-module').forEach(btn => {
-    btn.addEventListener('click', () => openModuleInBrowserTab(btn.dataset.module));
+    btn.addEventListener('click', () => navigateToModule(btn.dataset.module));
   });
   const adminNav = qs('nav-admin');
-  if(adminNav) adminNav.addEventListener('click', () => openModuleInBrowserTab('admin'));
+  if(adminNav) adminNav.addEventListener('click', () => navigateToModule('admin'));
 
   document.querySelectorAll('.tab-button').forEach(btn => {
     btn.addEventListener('click', () => {

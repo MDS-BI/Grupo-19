@@ -26,7 +26,7 @@ export function monogramFor(name){
 export function renderLogo(container){
   if(!container) return;
   const letters = monogramFor(getConfig().moduleName);
-  container.innerHTML = `<svg width="38" height="38" viewBox="0 0 40 40" focusable="false" aria-hidden="true"><rect class="logo-bg" x="0.5" y="0.5" width="39" height="39" rx="11"></rect><path class="logo-top" d="M20 6.5 32 12.5 20 18.5 8 12.5 20 6.5Z"></path><path class="logo-left" d="M8 12.5 20 18.5v13L8 25.5v-13Z"></path><path class="logo-right" d="M32 12.5 20 18.5v13l12-6v-13Z"></path><rect class="logo-label-bg" x="12" y="19.5" width="16" height="9" rx="4.5"></rect><text x="20" y="26" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="7" font-weight="800" fill="#ffffff">${escapeHtml(letters)}</text></svg>`;
+  container.innerHTML = `<svg width="38" height="38" viewBox="0 0 40 40" focusable="false" aria-hidden="true"><rect class="logo-bg" x="0.5" y="0.5" width="39" height="39" rx="11"></rect><path class="logo-roof" d="M5.5 17 20 7 34.5 17 32.5 19.5 20 11 7.5 19.5Z"></path><path class="logo-warehouse" d="M8 18.5h24V33H8z"></path><path class="logo-shelf" d="M11 21.5h18v1.5H11z"></path><rect class="logo-label-bg" x="12" y="24" width="16" height="7.5" rx="2"></rect><text x="20" y="29.5" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="6.5" font-weight="800" fill="#ffffff">${escapeHtml(letters)}</text><path class="logo-door" d="M17 33v-1.5h6V33z"></path></svg>`;
 }
 
 export function applyShellLabels(){
